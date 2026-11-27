@@ -1,9 +1,11 @@
-import { ScrollToOnLoad, Home, Work, Tools, Contact } from "@/components/sections";
+import { ScrollToOnLoad, Home, Work, Projects, Experience, Tools, Contact } from "@/components/sections";
 
 const Page = () => (
     <ScrollToOnLoad>
         <Home />
         <Work />
+        <Projects />
+        <Experience />
         <Tools />
         <Contact />
     </ScrollToOnLoad>

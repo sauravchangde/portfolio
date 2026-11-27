@@ -7,6 +7,7 @@
         "home": "Startseite",
         "work": "Arbeit",
         "experience": "Erfahrung",
+        "projects": "Projekte",
         "tools": "Werkzeuge",
         "contact": "Kontakt"
       }
@@ -98,14 +99,91 @@
             }
           },
           "experience": {
-            "title": "JAHRE",
+            "title": "BERUFS",
             "strong": "ERFAHRUNG",
             "companies": {
-              "mymech": {
-                "name": "MyMech LLC",
-                "description": "Entwickler der gesamten Anwendung, verantwortlich für Architektur, Sicherheit, Entwicklung, Produktion, Messaging und Wartung.",
-                "role": "Full-Stack-Entwickler",
-                "period": "2025 – Heute"
+              "arterial": {
+                "name": "Arterial",
+                "role": "Softwareentwickler",
+                "location": "Denver, CO",
+                "period": "Sep. 2026 – Okt. 2026",
+                "highlights": [
+                  {
+                    "title": "Optimierung der Datenaufnahme",
+                    "description": "Lkw luden dieselben Straßenschäden immer wieder in AWS S3 hoch, also baute ich ein Limit pro Gebiet. In einer Simulation für Boulder sanken die gespeicherten Daten um 94 %, während 93 % der Schilder weiterhin erkannt wurden."
+                  },
+                  {
+                    "title": "Modell zur Priorisierung von Reparaturen",
+                    "description": "Die Teams wussten nicht, was sie zuerst reparieren sollten, also entwarf ich einen Score, der Schlaglöcher priorisiert."
+                  },
+                  {
+                    "title": "ML-Datenqualitäts-Pipeline",
+                    "description": "Das Modell meldete falsche Schlaglöcher, also richtete ich ein Labeling mit Docker ein; die Neutrainings wurden sauberer."
+                  },
+                  {
+                    "title": "Mandantenfähige Zugriffskontrolle",
+                    "description": "Datenbankregeln eingerichtet, damit jede Stadt und jeder Dienstleister nur die eigenen Arbeitsaufträge sieht."
+                  },
+                  {
+                    "title": "Partnerschaft mit der Stadt",
+                    "description": "Wöchentliche Treffen mit der Stadt Boulder und Mitarbeit am Dashboard, das ihre Teams nutzen."
+                  }
+                ]
+              }
+            }
+          },
+          "projects": {
+            "title": "PERSÖNLICHE",
+            "strong": "PROJEKTE",
+            "techLabel": "Verwendete Technologien",
+            "items": {
+              "saleslens": {
+                "name": "SalesLens",
+                "subtitle": "Analyse von Einzelhandelsverkäufen",
+                "points": [
+                  "541.000 echte Verkaufsdatensätze eines Onlineshops in Python bereinigt und für SQL-Analysen in AWS RDS geladen.",
+                  "Dashboards in Tableau und Power BI sowie einen Excel-Bericht zu Top-Produkten, Verkaufstrends und Kunden erstellt.",
+                  "Ein ML-Modell zur Vorhersage von Wiederkäufern gebaut; es fand 65 % von ihnen, gegenüber 38 % bei einer einfachen Regel."
+                ],
+                "tech": [
+                  "Python",
+                  "SQL",
+                  "AWS EC2/RDS",
+                  "Docker",
+                  "GitLab",
+                  "Tableau",
+                  "Power BI",
+                  "Excel"
+                ]
+              },
+              "crashanalysis": {
+                "name": "Unfallanalyse Colorado",
+                "subtitle": "Studie zur Verkehrssicherheit",
+                "points": [
+                  "Über 1,6 Mio. Unfalldatensätze untersucht, um herauszufinden, was Unfälle schwer macht.",
+                  "Das ML-Modell erreichte 85 % Genauigkeit und verband Alter, Verletzungsschwere und Anzahl der Fahrzeuge."
+                ],
+                "tech": [
+                  "Python",
+                  "Pandas",
+                  "Jupyter",
+                  "Machine Learning"
+                ]
+              },
+              "vocalscribe": {
+                "name": "VocalScribe",
+                "subtitle": "Sprache-zu-Text-System",
+                "points": [
+                  "Whisper erkannte zu viele Wörter falsch, also habe ich es mit Common Voice feinjustiert.",
+                  "Die Wortfehlerrate sank von etwa 15 % auf 9,1 %."
+                ],
+                "tech": [
+                  "Python",
+                  "PyTorch",
+                  "Hugging Face Transformers",
+                  "Whisper",
+                  "Streamlit"
+                ]
               }
             }
           },

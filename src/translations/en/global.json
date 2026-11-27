@@ -7,6 +7,7 @@
             "home": "Home",
             "work": "Work",
             "experience": "Experience",
+            "projects": "Projects",
             "tools": "Tools",
             "contact": "Contact"
         }
@@ -98,14 +99,91 @@
                     }
                 },
                 "experience": {
-                    "title": "YEARS OF",
+                    "title": "WORK",
                     "strong": "EXPERIENCE",
                     "companies": {
-                        "mymech": {
-                            "name": "MyMech LLC",
-                            "description": "Developer of the entire application, responsible for all architecture, security, development, production, messaging, and maintenance.",
-                            "role": "Full Stack Developer",
-                            "period": "2025 - Present"
+                        "arterial": {
+                            "name": "Arterial",
+                            "role": "Software Developer",
+                            "location": "Denver, CO",
+                            "period": "Sep 2026 – Oct 2026",
+                            "highlights": [
+                                {
+                                    "title": "Data Ingestion Optimization",
+                                    "description": "Trucks re-uploaded the same road issues to AWS S3, so I built a per-area limit. In a Boulder simulation, stored data fell 94% while 93% of signs were still found."
+                                },
+                                {
+                                    "title": "Repair Prioritization Model",
+                                    "description": "Crews didn't know what to fix first, so I designed a score that ranks potholes."
+                                },
+                                {
+                                    "title": "ML Data Quality Pipeline",
+                                    "description": "The model flagged false potholes, so I set up Docker-based labeling; retrains got cleaner."
+                                },
+                                {
+                                    "title": "Multi-Tenant Access Control",
+                                    "description": "Set database rules so each city or vendor sees only its own work orders."
+                                },
+                                {
+                                    "title": "City Stakeholder Partnership",
+                                    "description": "Met with the City of Boulder weekly and helped build the dashboard their teams use."
+                                }
+                            ]
+                        }
+                    }
+                },
+                "projects": {
+                    "title": "PERSONAL",
+                    "strong": "PROJECTS",
+                    "techLabel": "Tech used",
+                    "items": {
+                        "saleslens": {
+                            "name": "SalesLens",
+                            "subtitle": "Retail Sales Analytics",
+                            "points": [
+                                "Cleaned 541K real online store sales records in Python and loaded them into AWS RDS for SQL analysis.",
+                                "Built Tableau and Power BI dashboards and an Excel report on top products, sales trends and customers.",
+                                "Built an ML model to predict repeat buyers; it found 65% of them, vs 38% for a simple rule."
+                            ],
+                            "tech": [
+                                "Python",
+                                "SQL",
+                                "AWS EC2/RDS",
+                                "Docker",
+                                "GitLab",
+                                "Tableau",
+                                "Power BI",
+                                "Excel"
+                            ]
+                        },
+                        "crashanalysis": {
+                            "name": "Colorado Crash Analysis",
+                            "subtitle": "Traffic Safety Study",
+                            "points": [
+                                "Studied 1.6M+ crash records to find what makes crashes serious.",
+                                "The ML model hit 85% accuracy, linking age, injury severity and vehicle count."
+                            ],
+                            "tech": [
+                                "Python",
+                                "Pandas",
+                                "Jupyter",
+                                "Machine Learning"
+                            ]
+                        },
+                        "vocalscribe": {
+                            "name": "VocalScribe",
+                            "subtitle": "Speech-to-Text System",
+                            "points": [
+                                "Whisper got too many words wrong, so I fine-tuned it on Common Voice.",
+                                "Word errors fell from about 15% to 9.1%."
+                            ],
+                            "tech": [
+                                "Python",
+                                "PyTorch",
+                                "Hugging Face Transformers",
+                                "Whisper",
+                                "Streamlit"
+                            ]
                         }
                     }
                 },

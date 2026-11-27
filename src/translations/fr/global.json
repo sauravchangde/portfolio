@@ -7,6 +7,7 @@
         "home": "Accueil",
         "work": "Travail",
         "experience": "Expérience",
+        "projects": "Projets",
         "tools": "Outils",
         "contact": "Contact"
       }
@@ -98,14 +99,91 @@
             }
           },
           "experience": {
-            "title": "ANNÉES D’",
-            "strong": "EXPÉRIENCE",
+            "title": "EXPÉRIENCE",
+            "strong": "PROFESSIONNELLE",
             "companies": {
-              "mymech": {
-                "name": "MyMech LLC",
-                "description": "Développeur de l’application complète, responsable de l’architecture, de la sécurité, du développement, de la production, de la messagerie et de la maintenance.",
-                "role": "Développeur Full Stack",
-                "period": "2025 - Présent"
+              "arterial": {
+                "name": "Arterial",
+                "role": "Développeur logiciel",
+                "location": "Denver, CO",
+                "period": "sept. 2026 – oct. 2026",
+                "highlights": [
+                  {
+                    "title": "Optimisation de l'ingestion de données",
+                    "description": "Les camions renvoyaient les mêmes problèmes routiers vers AWS S3, j'ai donc créé une limite par zone. Lors d'une simulation à Boulder, les données stockées ont baissé de 94 % tout en retrouvant 93 % des panneaux."
+                  },
+                  {
+                    "title": "Modèle de priorisation des réparations",
+                    "description": "Les équipes ne savaient pas quoi réparer en premier, j'ai donc conçu un score qui classe les nids-de-poule."
+                  },
+                  {
+                    "title": "Pipeline de qualité des données ML",
+                    "description": "Le modèle signalait de faux nids-de-poule, j'ai donc mis en place un étiquetage avec Docker ; les réentraînements sont devenus plus propres."
+                  },
+                  {
+                    "title": "Contrôle d'accès multi-locataire",
+                    "description": "Mise en place de règles en base de données pour que chaque ville ou prestataire ne voie que ses propres bons de travail."
+                  },
+                  {
+                    "title": "Partenariat avec la ville",
+                    "description": "Réunions hebdomadaires avec la ville de Boulder et aide à la création du tableau de bord utilisé par ses équipes."
+                  }
+                ]
+              }
+            }
+          },
+          "projects": {
+            "title": "PROJETS",
+            "strong": "PERSONNELS",
+            "techLabel": "Technologies utilisées",
+            "items": {
+              "saleslens": {
+                "name": "SalesLens",
+                "subtitle": "Analyse des ventes au détail",
+                "points": [
+                  "Nettoyage de 541 000 ventes réelles d'une boutique en ligne en Python, chargées dans AWS RDS pour une analyse SQL.",
+                  "Création de tableaux de bord Tableau et Power BI et d'un rapport Excel sur les meilleurs produits, les tendances de ventes et les clients.",
+                  "Création d'un modèle ML prédisant les clients récurrents ; il en a trouvé 65 %, contre 38 % pour une règle simple."
+                ],
+                "tech": [
+                  "Python",
+                  "SQL",
+                  "AWS EC2/RDS",
+                  "Docker",
+                  "GitLab",
+                  "Tableau",
+                  "Power BI",
+                  "Excel"
+                ]
+              },
+              "crashanalysis": {
+                "name": "Analyse des accidents au Colorado",
+                "subtitle": "Étude de sécurité routière",
+                "points": [
+                  "Étude de plus de 1,6 million d'accidents pour comprendre ce qui les rend graves.",
+                  "Le modèle ML a atteint 85 % de précision, en reliant l'âge, la gravité des blessures et le nombre de véhicules."
+                ],
+                "tech": [
+                  "Python",
+                  "Pandas",
+                  "Jupyter",
+                  "Machine Learning"
+                ]
+              },
+              "vocalscribe": {
+                "name": "VocalScribe",
+                "subtitle": "Système de reconnaissance vocale",
+                "points": [
+                  "Whisper se trompait sur trop de mots, je l'ai donc affiné sur Common Voice.",
+                  "Le taux d'erreur de mots est passé d'environ 15 % à 9,1 %."
+                ],
+                "tech": [
+                  "Python",
+                  "PyTorch",
+                  "Hugging Face Transformers",
+                  "Whisper",
+                  "Streamlit"
+                ]
               }
             }
           },
