@@ -28,7 +28,7 @@ export const Work = (props: React.HTMLAttributes<HTMLElement>) => {
                 </Title>
             </header>
             <nav>
-                <ul className="flex flex-col gap-6 inlg:items-center">
+                <ul className="grid grid-cols-2 gap-6 insm:grid-cols-1">
                     {products.map(({ id, href, image, external }) => (
                         <Product key={id}>
                             <Link
@@ -40,7 +40,7 @@ export const Work = (props: React.HTMLAttributes<HTMLElement>) => {
                             >
                                 <Article>
                                     <Figure figure={image} alt={t(`pages.main.sections.work.products.${id}.alt`)} />
-                                    <div className="p-4 flex flex-col gap-4">
+                                    <div className="p-4 pb-10 flex flex-col gap-2">
                                         <Titl id={`${id}-title`}>{t(`pages.main.sections.work.products.${id}.name`)}</Titl>
                                         <Paragraph id={`${id}-desc`}>{t(`pages.main.sections.work.products.${id}.description`)}</Paragraph>
                                     </div>
