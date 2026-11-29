@@ -7,6 +7,7 @@
         "home": "Inicio",
         "work": "Trabajo",
         "experience": "Experiencia",
+        "projects": "Proyectos",
         "tools": "Herramientas",
         "contact": "Contacto"
       }
@@ -62,8 +63,8 @@
               "alt": "Foto de Saurav"
             },
             "name": "Saurav Avinash Changde",
-            "description": "Practicante de Desarrollo Backend",
-            "location": "San José, EE. UU.",
+            "description": "Desarrollador de Software",
+            "location": "Austin, TX, EE. UU.",
             "socials": {
               "linkedin": "Abrir LinkedIn en una nueva pestaña",
               "whatsapp": "Abrir WhatsApp en una nueva pestaña",
@@ -98,14 +99,157 @@
             }
           },
           "experience": {
-            "title": "AÑOS DE",
-            "strong": "EXPERIENCIA",
+            "title": "EXPERIENCIA",
+            "strong": "LABORAL",
             "companies": {
+              "arterial": {
+                "name": "Arterial",
+                "role": "Desarrollador de Software",
+                "location": "Denver, CO",
+                "period": "sep 2026 – oct 2026",
+                "highlights": [
+                  {
+                    "title": "Optimización de la ingesta de datos",
+                    "description": "Los camiones volvían a subir los mismos problemas viales a AWS S3, así que creé un límite por zona. En una simulación en Boulder, los datos almacenados bajaron un 94% y se siguió encontrando el 93% de las señales."
+                  },
+                  {
+                    "title": "Modelo de priorización de reparaciones",
+                    "description": "Las cuadrillas no sabían qué arreglar primero, así que diseñé una puntuación que clasifica los baches."
+                  },
+                  {
+                    "title": "Pipeline de calidad de datos de ML",
+                    "description": "El modelo detectaba baches falsos, así que monté un etiquetado con Docker; los reentrenamientos quedaron más limpios."
+                  },
+                  {
+                    "title": "Control de acceso multiinquilino",
+                    "description": "Definí reglas en la base de datos para que cada ciudad o proveedor vea solo sus propias órdenes de trabajo."
+                  },
+                  {
+                    "title": "Colaboración con la ciudad",
+                    "description": "Reuniones semanales con la ciudad de Boulder y ayuda en la creación del panel que usan sus equipos."
+                  }
+                ]
+              },
               "mymech": {
                 "name": "MyMech LLC",
-                "description": "Desarrollador de toda la aplicación, responsable de la arquitectura, seguridad, desarrollo, producción, mensajería y mantenimiento.",
-                "role": "Desarrollador Full Stack",
-                "period": "2025 - Presente"
+                "role": "Desarrollador Backend en prácticas",
+                "location": "Denver, CO",
+                "period": "oct 2025 – jul 2026",
+                "highlights": [
+                  {
+                    "title": "Reducción de costos de IA (RAG)",
+                    "description": "La IA leía texto extra y costoso, así que creé un paso en Python que le pasa solo los documentos de ese coche."
+                  },
+                  {
+                    "title": "Sistema de inventario de repuestos",
+                    "description": "Los talleres no controlaban los repuestos, así que creé un inventario donde los mecánicos siguen el stock."
+                  }
+                ]
+              },
+              "ltimindtree": {
+                "name": "LTIMindtree",
+                "role": "Ingeniero de Software y Servicios en la Nube",
+                "location": "Pune, India",
+                "period": "jul 2021 – jun 2023",
+                "highlights": [
+                  {
+                    "title": "Fiabilidad de jobs de base de datos",
+                    "description": "Más de 50 jobs de SQL Server fallaban, así que arreglé sus scripts; funcionaron el 99,9% del tiempo."
+                  },
+                  {
+                    "title": "Ahorro en infraestructura",
+                    "description": "Rastreé servidores sin uso y apagué más de 20, ahorrando unos 480 mil USD en dos años."
+                  },
+                  {
+                    "title": "Panel de seguimiento de versiones",
+                    "description": "Los equipos seguían las versiones por correo, así que creé un panel con la etapa de cada versión."
+                  },
+                  {
+                    "title": "Automatización de despliegues",
+                    "description": "Automaticé versiones manuales con Jenkins, Docker y Python; los despliegues son un 20% más rápidos."
+                  },
+                  {
+                    "title": "Optimización de rendimiento",
+                    "description": "La app de un banco nórdico era lenta, así que eliminé código innecesario; funcionó un 10% más rápido."
+                  }
+                ]
+              },
+              "ltimindtreeTrainee": {
+                "name": "LTIMindtree",
+                "role": "Ingeniero Graduado en Formación",
+                "location": "Bombay, India",
+                "period": "nov 2020 – jun 2021",
+                "highlights": [
+                  {
+                    "title": "Prototipo de plataforma de exámenes online",
+                    "description": "Creé CodeBookTests con Java, Spring Boot, Angular y MySQL."
+                  }
+                ]
+              }
+            }
+          },
+          "projects": {
+            "title": "PROYECTOS",
+            "strong": "PERSONALES",
+            "techLabel": "Tecnologías usadas",
+            "linkLabels": {"code": "Código (GitLab)", "live": "Panel en vivo (Tableau)"},
+            "items": {
+              "saleslens": {
+                "name": "SalesLens",
+                "subtitle": "Análisis de ventas minoristas",
+                "points": [
+                  "Limpié 541.909 registros de ventas; mantuve las devoluciones como negativas para no contar unos £245 mil en ventas canceladas.",
+                  "Creé vistas SQL y respondí 6 preguntas de negocio en PostgreSQL (AWS RDS).",
+                  "Modelo de compradores recurrentes: 65% de recall frente al 38% de una regla simple, con la misma precisión del 75%.",
+                  "Panel en vivo en Tableau, panel de clientes en Power BI y un informe de Excel generado automáticamente.",
+                  "Docker + Terraform (EC2, RDS) + GitLab CI en 3 etapas; resultados verificados directamente en la base de datos en la nube."
+                ],
+                "tech": [
+                  "Python",
+                  "SQL",
+                  "PostgreSQL",
+                  "AWS",
+                  "Docker",
+                  "Terraform",
+                  "GitLab CI",
+                  "scikit-learn",
+                  "Tableau",
+                  "Power BI",
+                  "Excel"
+                ],
+                "links": {
+                  "code": "https://gitlab.com/sauravchangde/saleslens",
+                  "live": "https://public.tableau.com/app/profile/saurav.changde/viz/SalesLens_17957389580210/SalesLensRetailSalesOverview"
+                }
+              },
+              "crashanalysis": {
+                "name": "Análisis de accidentes en Colorado",
+                "subtitle": "Estudio de seguridad vial",
+                "points": [
+                  "Estudié más de 1,6 millones de registros de accidentes para descubrir qué hace graves los accidentes.",
+                  "El modelo de ML alcanzó un 85% de precisión, relacionando edad, gravedad de las lesiones y número de vehículos."
+                ],
+                "tech": [
+                  "Python",
+                  "Pandas",
+                  "Jupyter",
+                  "Machine Learning"
+                ]
+              },
+              "vocalscribe": {
+                "name": "VocalScribe",
+                "subtitle": "Sistema de voz a texto",
+                "points": [
+                  "Whisper fallaba demasiadas palabras, así que lo ajusté con Common Voice.",
+                  "La tasa de error de palabras bajó de cerca del 15% al 9,1%."
+                ],
+                "tech": [
+                  "Python",
+                  "PyTorch",
+                  "Hugging Face Transformers",
+                  "Whisper",
+                  "Streamlit"
+                ]
               }
             }
           },

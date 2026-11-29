@@ -7,6 +7,7 @@
             "home": "Home",
             "work": "Work",
             "experience": "Experience",
+            "projects": "Projects",
             "tools": "Tools",
             "contact": "Contact"
         }
@@ -62,8 +63,8 @@
                         "alt": "Photo of Saurav"
                     },
                     "name": "Saurav Avinash Changde",
-                    "description": "Backend Developer Intern",
-                    "location": "San Jose, USA",
+                    "description": "Software Developer",
+                    "location": "Austin, TX, USA",
                     "socials": {
                         "linkedin": "Open LinkedIn in a new tab",
                         "whatsapp": "Open WhatsApp in a new tab",
@@ -76,7 +77,7 @@
                     "strong": "CODE SIMPLY",
                     "description": "Turning complex problems into clean, maintainable solutions that scale.",
                     "numbers": {
-                        "years": "YEAR OF EXPERIENCE",
+                        "years": "YEARS OF EXPERIENCE",
                         "projects": "COMPLETED PROJECTS",
                         "products": "PRODUCT LAUNCHED"
                     },
@@ -98,14 +99,157 @@
                     }
                 },
                 "experience": {
-                    "title": "YEARS OF",
+                    "title": "WORK",
                     "strong": "EXPERIENCE",
                     "companies": {
+                        "arterial": {
+                            "name": "Arterial",
+                            "role": "Software Developer",
+                            "location": "Denver, CO",
+                            "period": "Sep 2026 – Oct 2026",
+                            "highlights": [
+                                {
+                                    "title": "Data Ingestion Optimization",
+                                    "description": "Trucks re-uploaded the same road issues to AWS S3, so I built a per-area limit. In a Boulder simulation, stored data fell 94% while 93% of signs were still found."
+                                },
+                                {
+                                    "title": "Repair Prioritization Model",
+                                    "description": "Crews didn't know what to fix first, so I designed a score that ranks potholes."
+                                },
+                                {
+                                    "title": "ML Data Quality Pipeline",
+                                    "description": "The model flagged false potholes, so I set up Docker-based labeling; retrains got cleaner."
+                                },
+                                {
+                                    "title": "Multi-Tenant Access Control",
+                                    "description": "Set database rules so each city or vendor sees only its own work orders."
+                                },
+                                {
+                                    "title": "City Stakeholder Partnership",
+                                    "description": "Met with the City of Boulder weekly and helped build the dashboard their teams use."
+                                }
+                            ]
+                        },
                         "mymech": {
                             "name": "MyMech LLC",
-                            "description": "Developer of the entire application, responsible for all architecture, security, development, production, messaging, and maintenance.",
-                            "role": "Full Stack Developer",
-                            "period": "2025 - Present"
+                            "role": "Backend Developer Intern",
+                            "location": "Denver, CO",
+                            "period": "Oct 2025 – Jul 2026",
+                            "highlights": [
+                                {
+                                    "title": "AI Cost Reduction (RAG)",
+                                    "description": "The AI read costly extra text, so I built a Python step that feeds it only that car's documents."
+                                },
+                                {
+                                    "title": "Parts Inventory System",
+                                    "description": "Garages couldn't track spare parts, so I built an inventory where mechanics track stock."
+                                }
+                            ]
+                        },
+                        "ltimindtree": {
+                            "name": "LTIMindtree",
+                            "role": "Cloud Services and Software Engineer",
+                            "location": "Pune, India",
+                            "period": "Jul 2021 – Jun 2023",
+                            "highlights": [
+                                {
+                                    "title": "Database Job Reliability",
+                                    "description": "50+ SQL Server jobs were failing, so I fixed their scripts; they ran 99.9% of the time."
+                                },
+                                {
+                                    "title": "Infrastructure Cost Savings",
+                                    "description": "Tracked unused servers and shut down 20+, saving about $480K over two years."
+                                },
+                                {
+                                    "title": "Release Visibility Dashboard",
+                                    "description": "Teams tracked releases by email, so I built a dashboard showing each release's stage."
+                                },
+                                {
+                                    "title": "Deployment Automation",
+                                    "description": "Automated manual releases with Jenkins, Docker and Python; deploys got 20% faster."
+                                },
+                                {
+                                    "title": "Application Performance Tuning",
+                                    "description": "A Nordic bank's app was slow, so I removed unnecessary code; it ran 10% faster."
+                                }
+                            ]
+                        },
+                        "ltimindtreeTrainee": {
+                            "name": "LTIMindtree",
+                            "role": "Graduate Engineer Trainee",
+                            "location": "Mumbai, India",
+                            "period": "Nov 2020 – Jun 2021",
+                            "highlights": [
+                                {
+                                    "title": "Online Exam Platform Prototype",
+                                    "description": "Built CodeBookTests in Java, Spring Boot, Angular and MySQL."
+                                }
+                            ]
+                        }
+                    }
+                },
+                "projects": {
+                    "title": "PERSONAL",
+                    "strong": "PROJECTS",
+                    "techLabel": "Tech used",
+                    "linkLabels": {"code": "Code (GitLab)", "live": "Live dashboard (Tableau)"},
+                    "items": {
+                        "saleslens": {
+                            "name": "SalesLens",
+                            "subtitle": "Retail Sales Analytics",
+                            "points": [
+                                "Cleaned 541,909 sales records; kept returns as negatives to avoid counting about £245K of cancelled sales.",
+                                "Built SQL views and answered 6 business questions on PostgreSQL (AWS RDS).",
+                                "Repeat-buyer model: 65% recall vs 38% for a simple rule, at the same 75% precision.",
+                                "Live Tableau dashboard plus a Power BI customer dashboard and an auto-generated Excel report.",
+                                "Docker + Terraform (EC2, RDS) + 3-stage GitLab CI; results verified directly against the cloud database."
+                            ],
+                            "tech": [
+                                "Python",
+                                "SQL",
+                                "PostgreSQL",
+                                "AWS",
+                                "Docker",
+                                "Terraform",
+                                "GitLab CI",
+                                "scikit-learn",
+                                "Tableau",
+                                "Power BI",
+                                "Excel"
+                            ],
+                            "links": {
+                                "code": "https://gitlab.com/sauravchangde/saleslens",
+                                "live": "https://public.tableau.com/app/profile/saurav.changde/viz/SalesLens_17957389580210/SalesLensRetailSalesOverview"
+                            }
+                        },
+                        "crashanalysis": {
+                            "name": "Colorado Crash Analysis",
+                            "subtitle": "Traffic Safety Study",
+                            "points": [
+                                "Studied 1.6M+ crash records to find what makes crashes serious.",
+                                "The ML model hit 85% accuracy, linking age, injury severity and vehicle count."
+                            ],
+                            "tech": [
+                                "Python",
+                                "Pandas",
+                                "Jupyter",
+                                "Machine Learning"
+                            ]
+                        },
+                        "vocalscribe": {
+                            "name": "VocalScribe",
+                            "subtitle": "Speech-to-Text System",
+                            "points": [
+                                "Whisper got too many words wrong, so I fine-tuned it on Common Voice.",
+                                "Word errors fell from about 15% to 9.1%."
+                            ],
+                            "tech": [
+                                "Python",
+                                "PyTorch",
+                                "Hugging Face Transformers",
+                                "Whisper",
+                                "Streamlit"
+                            ]
                         }
                     }
                 },

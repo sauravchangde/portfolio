@@ -7,6 +7,7 @@
         "home": "בית",
         "work": "עבודות",
         "experience": "ניסיון",
+        "projects": "פרויקטים",
         "tools": "כלים",
         "contact": "צור קשר"
       }
@@ -62,8 +63,8 @@
               "alt": "תמונה של Saurav"
             },
             "name": "Saurav Avinash Changde",
-            "description": "מתמחה בפיתוח Backend",
-            "location": "סן חוזה, ארצות הברית",
+            "description": "מפתח תוכנה",
+            "location": "אוסטין, טקסס, ארצות הברית",
             "socials": {
               "linkedin": "פתח LinkedIn בלשונית חדשה",
               "whatsapp": "פתח WhatsApp בלשונית חדשה",
@@ -98,14 +99,157 @@
             }
           },
           "experience": {
-            "title": "שנות",
-            "strong": "ניסיון",
+            "title": "ניסיון",
+            "strong": "תעסוקתי",
             "companies": {
+              "arterial": {
+                "name": "Arterial",
+                "role": "מפתח תוכנה",
+                "location": "דנוור, קולורדו",
+                "period": "ספט׳ 2026 – אוק׳ 2026",
+                "highlights": [
+                  {
+                    "title": "אופטימיזציה של קליטת נתונים",
+                    "description": "משאיות העלו שוב ושוב את אותן תקלות כביש ל-AWS S3, אז בניתי מגבלה לפי אזור. בסימולציה בבולדר הנתונים השמורים ירדו ב-94% ועדיין זוהו 93% מהשלטים."
+                  },
+                  {
+                    "title": "מודל לתעדוף תיקונים",
+                    "description": "הצוותים לא ידעו מה לתקן קודם, אז תכננתי ציון שמדרג בורות בכביש."
+                  },
+                  {
+                    "title": "צינור איכות נתונים ל-ML",
+                    "description": "המודל סימן בורות שגויים, אז הקמתי תיוג מבוסס Docker; האימונים החוזרים נעשו נקיים יותר."
+                  },
+                  {
+                    "title": "בקרת גישה מרובת דיירים",
+                    "description": "הגדרתי כללים במסד הנתונים כך שכל עיר או ספק רואים רק את הזמנות העבודה שלהם."
+                  },
+                  {
+                    "title": "שותפות עם העירייה",
+                    "description": "פגישות שבועיות עם העיר בולדר ועזרה בבניית לוח הבקרה שהצוותים שלה משתמשים בו."
+                  }
+                ]
+              },
               "mymech": {
                 "name": "MyMech LLC",
-                "description": "מפתח האפליקציה כולה, אחראי על הארכיטקטורה, האבטחה, הפיתוח, הייצור, מערכת ההודעות והתחזוקה.",
-                "role": "מפתח Full Stack",
-                "period": "2025 - היום"
+                "role": "מתמחה בפיתוח Backend",
+                "location": "דנוור, קולורדו",
+                "period": "אוק׳ 2025 – יולי 2026",
+                "highlights": [
+                  {
+                    "title": "הפחתת עלויות AI ‏(RAG)",
+                    "description": "ה-AI קרא טקסט מיותר ויקר, אז בניתי שלב ב-Python שמזין לו רק את המסמכים של אותו רכב."
+                  },
+                  {
+                    "title": "מערכת מלאי חלקים",
+                    "description": "מוסכים לא עקבו אחרי חלקי חילוף, אז בניתי מלאי שבו המכונאים עוקבים אחרי המלאי."
+                  }
+                ]
+              },
+              "ltimindtree": {
+                "name": "LTIMindtree",
+                "role": "מהנדס תוכנה ושירותי ענן",
+                "location": "פונה, הודו",
+                "period": "יולי 2021 – יוני 2023",
+                "highlights": [
+                  {
+                    "title": "אמינות משימות מסד נתונים",
+                    "description": "יותר מ-50 משימות SQL Server נכשלו, אז תיקנתי את הסקריפטים; הן רצו 99.9% מהזמן."
+                  },
+                  {
+                    "title": "חיסכון בעלויות תשתית",
+                    "description": "איתרתי שרתים לא בשימוש וכיביתי יותר מ-20, בחיסכון של כ-480 אלף דולר בשנתיים."
+                  },
+                  {
+                    "title": "לוח בקרה לגרסאות",
+                    "description": "הצוותים עקבו אחרי גרסאות במייל, אז בניתי לוח בקרה שמציג את השלב של כל גרסה."
+                  },
+                  {
+                    "title": "אוטומציית פריסה",
+                    "description": "הפכתי שחרורים ידניים לאוטומטיים עם Jenkins, ‏Docker ו-Python; הפריסות מהירות ב-20%."
+                  },
+                  {
+                    "title": "שיפור ביצועי אפליקציה",
+                    "description": "האפליקציה של בנק נורדי הייתה איטית, אז הסרתי קוד מיותר; היא רצה מהר יותר ב-10%."
+                  }
+                ]
+              },
+              "ltimindtreeTrainee": {
+                "name": "LTIMindtree",
+                "role": "מהנדס מתלמד",
+                "location": "מומבאי, הודו",
+                "period": "נוב׳ 2020 – יוני 2021",
+                "highlights": [
+                  {
+                    "title": "אב-טיפוס לפלטפורמת מבחנים מקוונת",
+                    "description": "בניתי את CodeBookTests ב-Java, ‏Spring Boot, ‏Angular ו-MySQL."
+                  }
+                ]
+              }
+            }
+          },
+          "projects": {
+            "title": "פרויקטים",
+            "strong": "אישיים",
+            "techLabel": "טכנולוגיות בשימוש",
+            "linkLabels": {"code": "קוד (GitLab)", "live": "לוח בקרה חי (Tableau)"},
+            "items": {
+              "saleslens": {
+                "name": "SalesLens",
+                "subtitle": "ניתוח מכירות קמעונאיות",
+                "points": [
+                  "ניקיתי 541,909 רשומות מכירה; השארתי החזרות כערכים שליליים כדי לא לספור כ-245 אלף ליש״ט של מכירות שבוטלו.",
+                  "בניתי views ב-SQL ועניתי על 6 שאלות עסקיות ב-PostgreSQL ‏(AWS RDS).",
+                  "מודל לקוחות חוזרים: recall של 65% לעומת 38% בכלל פשוט, באותו דיוק של 75%.",
+                  "לוח בקרה חי ב-Tableau, לוח בקרת לקוחות ב-Power BI ודוח Excel שנוצר אוטומטית.",
+                  "Docker + Terraform ‏(EC2, RDS) + GitLab CI בשלושה שלבים; התוצאות אומתו ישירות מול מסד הנתונים בענן."
+                ],
+                "tech": [
+                  "Python",
+                  "SQL",
+                  "PostgreSQL",
+                  "AWS",
+                  "Docker",
+                  "Terraform",
+                  "GitLab CI",
+                  "scikit-learn",
+                  "Tableau",
+                  "Power BI",
+                  "Excel"
+                ],
+                "links": {
+                  "code": "https://gitlab.com/sauravchangde/saleslens",
+                  "live": "https://public.tableau.com/app/profile/saurav.changde/viz/SalesLens_17957389580210/SalesLensRetailSalesOverview"
+                }
+              },
+              "crashanalysis": {
+                "name": "ניתוח תאונות בקולורדו",
+                "subtitle": "מחקר בטיחות בדרכים",
+                "points": [
+                  "חקרתי יותר מ-1.6 מיליון רשומות תאונות כדי להבין מה הופך תאונה לחמורה.",
+                  "מודל ה-ML הגיע לדיוק של 85%, וקשר בין גיל, חומרת הפציעה ומספר הרכבים."
+                ],
+                "tech": [
+                  "Python",
+                  "Pandas",
+                  "Jupyter",
+                  "Machine Learning"
+                ]
+              },
+              "vocalscribe": {
+                "name": "VocalScribe",
+                "subtitle": "מערכת המרת דיבור לטקסט",
+                "points": [
+                  "Whisper טעה ביותר מדי מילים, אז ביצעתי לו כוונון עדין על Common Voice.",
+                  "שיעור שגיאות המילים ירד מכ-15% ל-9.1%."
+                ],
+                "tech": [
+                  "Python",
+                  "PyTorch",
+                  "Hugging Face Transformers",
+                  "Whisper",
+                  "Streamlit"
+                ]
               }
             }
           },
