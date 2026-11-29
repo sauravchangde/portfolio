@@ -102,6 +102,12 @@
                 "description": "ניתוח מכירות קמעונאיות",
                 "status": "אישי"
               },
+              "ucdctf": {
+                "alt": "דף הפתיחה של UCDCTF Challenge עם כפתורי השלבים",
+                "name": "UCDCTF Challenge",
+                "description": "משחק CTF בסייבר",
+                "status": "באוויר"
+              },
               "mymech": {
                 "alt": "תמונה של MyMech LLC",
                 "name": "MyMech",
@@ -262,6 +268,26 @@
                   "Whisper",
                   "Streamlit"
                 ]
+              },
+              "ucdctf": {
+                "name": "UCDCTF Challenge",
+                "linkLabels": {"code": "קוד (GitHub)", "live": "לאתר החי"},
+                "subtitle": "משחק CTF בסייבר · CU Denver · 2024",
+                "points": [
+                  "נבנה יחד עם Sunil Vechalapu ב-CU Denver, בהנחיית פרופ׳ Haadi Jafarian: משחק capture-the-flag בדפדפן שבו פתרון כל שלב פותח את הבא.",
+                  "השלבים כוללים חידות קריפטוגרפיה, צופן שמוסתר בתמונה ובקובץ שמע, הזרקת SQL ומציאת דגל מוצפן בהקלטת רשת עם Wireshark."
+                ],
+                "tech": [
+                  "React",
+                  "React Router",
+                  "JavaScript",
+                  "CSS",
+                  "Vercel"
+                ],
+                "links": {
+                  "code": "https://github.com/sauravchangde/UCDCTF_Challenge",
+                  "live": "https://ucdctf-challenge.vercel.app/"
+                }
               }
             }
           },

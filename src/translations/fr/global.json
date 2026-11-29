@@ -102,6 +102,12 @@
                 "description": "Analyse des ventes au détail",
                 "status": "Personnel"
               },
+              "ucdctf": {
+                "alt": "Page d'accueil de l'UCDCTF Challenge avec les boutons de niveau",
+                "name": "UCDCTF Challenge",
+                "description": "Jeu CTF de cybersécurité",
+                "status": "En ligne"
+              },
               "mymech": {
                 "alt": "Photo de MyMech LLC",
                 "name": "MyMech",
@@ -262,6 +268,26 @@
                   "Whisper",
                   "Streamlit"
                 ]
+              },
+              "ucdctf": {
+                "name": "UCDCTF Challenge",
+                "linkLabels": {"code": "Code (GitHub)", "live": "Site en ligne"},
+                "subtitle": "Jeu CTF de cybersécurité · CU Denver · 2024",
+                "points": [
+                  "Réalisé avec Sunil Vechalapu à CU Denver, sous la direction du Pr Haadi Jafarian : un jeu de capture-the-flag dans le navigateur où chaque niveau résolu débloque le suivant.",
+                  "Les niveaux comprennent des énigmes de cryptographie, un chiffre caché dans une image et un fichier audio, une injection SQL et la recherche d'un flag chiffré dans une capture réseau avec Wireshark."
+                ],
+                "tech": [
+                  "React",
+                  "React Router",
+                  "JavaScript",
+                  "CSS",
+                  "Vercel"
+                ],
+                "links": {
+                  "code": "https://github.com/sauravchangde/UCDCTF_Challenge",
+                  "live": "https://ucdctf-challenge.vercel.app/"
+                }
               }
             }
           },

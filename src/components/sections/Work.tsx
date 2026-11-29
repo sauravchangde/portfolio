@@ -9,6 +9,7 @@ const products = [
     { id: 'saleslens', href: '/products/saleslens', image: '/imgs/products/saleslens/hero.png', external: false },
     { id: 'arterial', href: 'https://arterial.us/', image: '/imgs/products/arterial/hero.jpg', external: true },
     { id: 'mymech', href: '/products/mymech', image: '/imgs/products/mymech/hero.png', external: false },
+    { id: 'ucdctf', href: 'https://ucdctf-challenge.vercel.app/', image: '/imgs/products/ucdctf/hero.jpg', external: true },
 ] as const;
 
 export const Work = (props: React.HTMLAttributes<HTMLElement>) => {
