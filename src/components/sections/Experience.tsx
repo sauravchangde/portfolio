@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 
 type Highlight = { title: string; description: string };
 
-const companies = ['arterial'] as const;
+const companies = ['arterial', 'mymech', 'ltimindtree', 'ltimindtreeTrainee'] as const;
 
 export const Experience = (props: React.HTMLAttributes<HTMLElement>) => {
 

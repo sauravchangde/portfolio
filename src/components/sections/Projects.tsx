@@ -1,6 +1,7 @@
 'use client';
 
 import { clsx } from "clsx";
+import { IconArrowUpRight } from "@tabler/icons-react";
 import { Section, Strong, Title } from "./elements";
 import { useTranslation } from "react-i18next";
 
@@ -27,6 +28,7 @@ export const Projects = (props: React.HTMLAttributes<HTMLElement>) => {
                     const base = `pages.main.sections.projects.items.${id}`;
                     const points = t(`${base}.points`, { returnObjects: true }) as string[];
                     const tech = t(`${base}.tech`, { returnObjects: true }) as string[];
+                    const links = t(`${base}.links`, { returnObjects: true, defaultValue: {} }) as Partial<Record<'code' | 'live', string>>;
                     return (
                         <li
                             key={id}
@@ -53,6 +55,23 @@ export const Projects = (props: React.HTMLAttributes<HTMLElement>) => {
                                         </li>
                                     ))}
                                 </ul>
+                                {(links.code || links.live) && (
+                                    <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+                                        {(['code', 'live'] as const).filter(k => links[k]).map(k => (
+                                            <li key={k}>
+                                                <a
+                                                    href={links[k]}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center gap-1 font-semibold text-sm text-primary hover:underline outline-custom"
+                                                >
+                                                    {t(`pages.main.sections.projects.linkLabels.${k}`)}
+                                                    <IconArrowUpRight size={16} aria-hidden="true" />
+                                                </a>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
                             </article>
                         </li>
                     )

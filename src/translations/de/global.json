@@ -63,8 +63,8 @@
               "alt": "Foto von Saurav"
             },
             "name": "Saurav Avinash Changde",
-            "description": "Praktikant Backend-Entwicklung",
-            "location": "San José, USA",
+            "description": "Softwareentwickler",
+            "location": "Austin, TX, USA",
             "socials": {
               "linkedin": "LinkedIn in neuem Tab öffnen",
               "whatsapp": "WhatsApp in neuem Tab öffnen",
@@ -129,6 +129,62 @@
                     "description": "Wöchentliche Treffen mit der Stadt Boulder und Mitarbeit am Dashboard, das ihre Teams nutzen."
                   }
                 ]
+              },
+              "mymech": {
+                "name": "MyMech LLC",
+                "role": "Praktikant Backend-Entwicklung",
+                "location": "Denver, CO",
+                "period": "Okt. 2025 – Juli 2026",
+                "highlights": [
+                  {
+                    "title": "KI-Kostensenkung (RAG)",
+                    "description": "Die KI las teuren Zusatztext, also baute ich einen Python-Schritt, der ihr nur die Dokumente des jeweiligen Autos liefert."
+                  },
+                  {
+                    "title": "Ersatzteil-Inventarsystem",
+                    "description": "Werkstätten konnten Ersatzteile nicht nachverfolgen, also baute ich ein Inventar, in dem Mechaniker den Bestand pflegen."
+                  }
+                ]
+              },
+              "ltimindtree": {
+                "name": "LTIMindtree",
+                "role": "Cloud-Services- und Softwareingenieur",
+                "location": "Pune, Indien",
+                "period": "Juli 2021 – Juni 2023",
+                "highlights": [
+                  {
+                    "title": "Zuverlässigkeit von Datenbank-Jobs",
+                    "description": "Über 50 SQL-Server-Jobs schlugen fehl, also reparierte ich ihre Skripte; sie liefen zu 99,9 %."
+                  },
+                  {
+                    "title": "Infrastrukturkosten gesenkt",
+                    "description": "Ungenutzte Server aufgespürt und über 20 abgeschaltet; rund 480.000 $ in zwei Jahren gespart."
+                  },
+                  {
+                    "title": "Dashboard für Releases",
+                    "description": "Teams verfolgten Releases per E-Mail, also baute ich ein Dashboard mit dem Stand jedes Releases."
+                  },
+                  {
+                    "title": "Automatisierte Deployments",
+                    "description": "Manuelle Releases mit Jenkins, Docker und Python automatisiert; Deployments wurden 20 % schneller."
+                  },
+                  {
+                    "title": "Performance-Optimierung",
+                    "description": "Die App einer nordischen Bank war langsam, also entfernte ich überflüssigen Code; sie lief 10 % schneller."
+                  }
+                ]
+              },
+              "ltimindtreeTrainee": {
+                "name": "LTIMindtree",
+                "role": "Graduate Engineer Trainee",
+                "location": "Mumbai, Indien",
+                "period": "Nov. 2020 – Juni 2021",
+                "highlights": [
+                  {
+                    "title": "Prototyp einer Online-Prüfungsplattform",
+                    "description": "CodeBookTests mit Java, Spring Boot, Angular und MySQL entwickelt."
+                  }
+                ]
               }
             }
           },
@@ -136,25 +192,35 @@
             "title": "PERSÖNLICHE",
             "strong": "PROJEKTE",
             "techLabel": "Verwendete Technologien",
+            "linkLabels": {"code": "Code (GitLab)", "live": "Live-Dashboard (Tableau)"},
             "items": {
               "saleslens": {
                 "name": "SalesLens",
                 "subtitle": "Analyse von Einzelhandelsverkäufen",
                 "points": [
-                  "541.000 echte Verkaufsdatensätze eines Onlineshops in Python bereinigt und für SQL-Analysen in AWS RDS geladen.",
-                  "Dashboards in Tableau und Power BI sowie einen Excel-Bericht zu Top-Produkten, Verkaufstrends und Kunden erstellt.",
-                  "Ein ML-Modell zur Vorhersage von Wiederkäufern gebaut; es fand 65 % von ihnen, gegenüber 38 % bei einer einfachen Regel."
+                  "541.909 Verkaufsdatensätze bereinigt; Retouren als negative Werte behalten, damit rund 245.000 £ stornierter Verkäufe nicht mitgezählt werden.",
+                  "SQL-Views erstellt und 6 Geschäftsfragen auf PostgreSQL (AWS RDS) beantwortet.",
+                  "Modell für Wiederkäufer: 65 % Recall gegenüber 38 % bei einer einfachen Regel, bei gleicher Präzision von 75 %.",
+                  "Live-Dashboard in Tableau, Kunden-Dashboard in Power BI und ein automatisch erstellter Excel-Bericht.",
+                  "Docker + Terraform (EC2, RDS) + dreistufige GitLab CI; Ergebnisse direkt gegen die Cloud-Datenbank geprüft."
                 ],
                 "tech": [
                   "Python",
                   "SQL",
-                  "AWS EC2/RDS",
+                  "PostgreSQL",
+                  "AWS",
                   "Docker",
-                  "GitLab",
+                  "Terraform",
+                  "GitLab CI",
+                  "scikit-learn",
                   "Tableau",
                   "Power BI",
                   "Excel"
-                ]
+                ],
+                "links": {
+                  "code": "https://gitlab.com/sauravchangde/saleslens",
+                  "live": "https://public.tableau.com/app/profile/saurav.changde/viz/SalesLens_17957389580210/SalesLensRetailSalesOverview"
+                }
               },
               "crashanalysis": {
                 "name": "Unfallanalyse Colorado",

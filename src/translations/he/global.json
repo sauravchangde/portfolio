@@ -63,8 +63,8 @@
               "alt": "תמונה של Saurav"
             },
             "name": "Saurav Avinash Changde",
-            "description": "מתמחה בפיתוח Backend",
-            "location": "סן חוזה, ארצות הברית",
+            "description": "מפתח תוכנה",
+            "location": "אוסטין, טקסס, ארצות הברית",
             "socials": {
               "linkedin": "פתח LinkedIn בלשונית חדשה",
               "whatsapp": "פתח WhatsApp בלשונית חדשה",
@@ -129,6 +129,62 @@
                     "description": "פגישות שבועיות עם העיר בולדר ועזרה בבניית לוח הבקרה שהצוותים שלה משתמשים בו."
                   }
                 ]
+              },
+              "mymech": {
+                "name": "MyMech LLC",
+                "role": "מתמחה בפיתוח Backend",
+                "location": "דנוור, קולורדו",
+                "period": "אוק׳ 2025 – יולי 2026",
+                "highlights": [
+                  {
+                    "title": "הפחתת עלויות AI ‏(RAG)",
+                    "description": "ה-AI קרא טקסט מיותר ויקר, אז בניתי שלב ב-Python שמזין לו רק את המסמכים של אותו רכב."
+                  },
+                  {
+                    "title": "מערכת מלאי חלקים",
+                    "description": "מוסכים לא עקבו אחרי חלקי חילוף, אז בניתי מלאי שבו המכונאים עוקבים אחרי המלאי."
+                  }
+                ]
+              },
+              "ltimindtree": {
+                "name": "LTIMindtree",
+                "role": "מהנדס תוכנה ושירותי ענן",
+                "location": "פונה, הודו",
+                "period": "יולי 2021 – יוני 2023",
+                "highlights": [
+                  {
+                    "title": "אמינות משימות מסד נתונים",
+                    "description": "יותר מ-50 משימות SQL Server נכשלו, אז תיקנתי את הסקריפטים; הן רצו 99.9% מהזמן."
+                  },
+                  {
+                    "title": "חיסכון בעלויות תשתית",
+                    "description": "איתרתי שרתים לא בשימוש וכיביתי יותר מ-20, בחיסכון של כ-480 אלף דולר בשנתיים."
+                  },
+                  {
+                    "title": "לוח בקרה לגרסאות",
+                    "description": "הצוותים עקבו אחרי גרסאות במייל, אז בניתי לוח בקרה שמציג את השלב של כל גרסה."
+                  },
+                  {
+                    "title": "אוטומציית פריסה",
+                    "description": "הפכתי שחרורים ידניים לאוטומטיים עם Jenkins, ‏Docker ו-Python; הפריסות מהירות ב-20%."
+                  },
+                  {
+                    "title": "שיפור ביצועי אפליקציה",
+                    "description": "האפליקציה של בנק נורדי הייתה איטית, אז הסרתי קוד מיותר; היא רצה מהר יותר ב-10%."
+                  }
+                ]
+              },
+              "ltimindtreeTrainee": {
+                "name": "LTIMindtree",
+                "role": "מהנדס מתלמד",
+                "location": "מומבאי, הודו",
+                "period": "נוב׳ 2020 – יוני 2021",
+                "highlights": [
+                  {
+                    "title": "אב-טיפוס לפלטפורמת מבחנים מקוונת",
+                    "description": "בניתי את CodeBookTests ב-Java, ‏Spring Boot, ‏Angular ו-MySQL."
+                  }
+                ]
               }
             }
           },
@@ -136,25 +192,35 @@
             "title": "פרויקטים",
             "strong": "אישיים",
             "techLabel": "טכנולוגיות בשימוש",
+            "linkLabels": {"code": "קוד (GitLab)", "live": "לוח בקרה חי (Tableau)"},
             "items": {
               "saleslens": {
                 "name": "SalesLens",
                 "subtitle": "ניתוח מכירות קמעונאיות",
                 "points": [
-                  "ניקיתי 541 אלף רשומות מכירה אמיתיות של חנות מקוונת ב-Python וטענתי אותן ל-AWS RDS לניתוח ב-SQL.",
-                  "בניתי לוחות בקרה ב-Tableau וב-Power BI ודוח Excel על מוצרים מובילים, מגמות מכירה ולקוחות.",
-                  "בניתי מודל ML לחיזוי לקוחות חוזרים; הוא זיהה 65% מהם, לעומת 38% בכלל פשוט."
+                  "ניקיתי 541,909 רשומות מכירה; השארתי החזרות כערכים שליליים כדי לא לספור כ-245 אלף ליש״ט של מכירות שבוטלו.",
+                  "בניתי views ב-SQL ועניתי על 6 שאלות עסקיות ב-PostgreSQL ‏(AWS RDS).",
+                  "מודל לקוחות חוזרים: recall של 65% לעומת 38% בכלל פשוט, באותו דיוק של 75%.",
+                  "לוח בקרה חי ב-Tableau, לוח בקרת לקוחות ב-Power BI ודוח Excel שנוצר אוטומטית.",
+                  "Docker + Terraform ‏(EC2, RDS) + GitLab CI בשלושה שלבים; התוצאות אומתו ישירות מול מסד הנתונים בענן."
                 ],
                 "tech": [
                   "Python",
                   "SQL",
-                  "AWS EC2/RDS",
+                  "PostgreSQL",
+                  "AWS",
                   "Docker",
-                  "GitLab",
+                  "Terraform",
+                  "GitLab CI",
+                  "scikit-learn",
                   "Tableau",
                   "Power BI",
                   "Excel"
-                ]
+                ],
+                "links": {
+                  "code": "https://gitlab.com/sauravchangde/saleslens",
+                  "live": "https://public.tableau.com/app/profile/saurav.changde/viz/SalesLens_17957389580210/SalesLensRetailSalesOverview"
+                }
               },
               "crashanalysis": {
                 "name": "ניתוח תאונות בקולורדו",

@@ -13,38 +13,35 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "Saurav | Engineer At Heart",
-  description: "Portfólio de Lucas de Moraes, desenvolvedor web.",
+  title: "Saurav Changde | Software Developer",
+  description: "Portfolio of Saurav Changde, a software developer working across backend, data and machine learning.",
   icons: {
-    icon: "https://devlucas.website/imgs/favicon.png"
+    icon: "/imgs/favicon.png"
   },
   openGraph: {
-    title: "Saurav Avinash Changde | Backend Developer Intern",
-    description: "Confira meu portfólio com projetos de desenvolvimento web.",
-    url: "https://devlucas.website",
-    siteName: "Lucas",
+    title: "Saurav Changde | Software Developer",
+    description: "Projects and experience of Saurav Changde: backend, data analytics and machine learning.",
+    siteName: "Saurav Changde",
     images: [
       {
-        url: "https://devlucas.website/imgs/favicon.png",
-        width: 256,
-        height: 256,
-        alt: "Portfólio de Lucas de Moraes",
+        url: "/imgs/profile.png",
+        alt: "Saurav Changde",
       },
     ],
-    locale: "pt_BR",
+    locale: "en_US",
     type: "website",
   },
   twitter: {
-    card: "summary_large_image",
-    title: "Lucas | Full Stack Dev",
-    description: "Portfólio de Lucas de Moraes, desenvolvedor web.",
-    images: ["https://devlucas.website/imgs/favicon.png"],
+    card: "summary",
+    title: "Saurav Changde | Software Developer",
+    description: "Projects and experience of Saurav Changde: backend, data analytics and machine learning.",
+    images: ["/imgs/profile.png"],
   }
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode; }>) {
   return (
-    <html lang="pt">
+    <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased font-mono`}>
         {children}
       </body>

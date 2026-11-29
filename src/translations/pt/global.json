@@ -63,8 +63,8 @@
               "alt": "Foto de Saurav"
             },
             "name": "Saurav Avinash Changde",
-            "description": "Estagiário em Desenvolvimento Backend",
-            "location": "San Jose, EUA",
+            "description": "Desenvolvedor de Software",
+            "location": "Austin, TX, EUA",
             "socials": {
               "linkedin": "Abrir LinkedIn em uma nova aba",
               "whatsapp": "Abrir WhatsApp em uma nova aba",
@@ -129,6 +129,62 @@
                     "description": "Reuniões semanais com a cidade de Boulder e ajuda na criação do painel que suas equipes usam."
                   }
                 ]
+              },
+              "mymech": {
+                "name": "MyMech LLC",
+                "role": "Estagiário de Desenvolvimento Backend",
+                "location": "Denver, CO",
+                "period": "out 2025 – jul 2026",
+                "highlights": [
+                  {
+                    "title": "Redução de custos de IA (RAG)",
+                    "description": "A IA lia texto extra e caro, então criei uma etapa em Python que envia apenas os documentos daquele carro."
+                  },
+                  {
+                    "title": "Sistema de estoque de peças",
+                    "description": "As oficinas não controlavam peças de reposição, então criei um estoque em que os mecânicos acompanham as peças."
+                  }
+                ]
+              },
+              "ltimindtree": {
+                "name": "LTIMindtree",
+                "role": "Engenheiro de Software e Serviços em Nuvem",
+                "location": "Pune, Índia",
+                "period": "jul 2021 – jun 2023",
+                "highlights": [
+                  {
+                    "title": "Confiabilidade de jobs de banco de dados",
+                    "description": "Mais de 50 jobs do SQL Server falhavam, então corrigi seus scripts; passaram a rodar 99,9% do tempo."
+                  },
+                  {
+                    "title": "Economia em infraestrutura",
+                    "description": "Identifiquei servidores sem uso e desliguei mais de 20, economizando cerca de US$ 480 mil em dois anos."
+                  },
+                  {
+                    "title": "Painel de acompanhamento de releases",
+                    "description": "As equipes acompanhavam releases por e-mail, então criei um painel com a etapa de cada release."
+                  },
+                  {
+                    "title": "Automação de deploys",
+                    "description": "Automatizei releases manuais com Jenkins, Docker e Python; os deploys ficaram 20% mais rápidos."
+                  },
+                  {
+                    "title": "Otimização de desempenho",
+                    "description": "O app de um banco nórdico estava lento, então removi código desnecessário; ficou 10% mais rápido."
+                  }
+                ]
+              },
+              "ltimindtreeTrainee": {
+                "name": "LTIMindtree",
+                "role": "Engenheiro Trainee",
+                "location": "Mumbai, Índia",
+                "period": "nov 2020 – jun 2021",
+                "highlights": [
+                  {
+                    "title": "Protótipo de plataforma de provas online",
+                    "description": "Criei o CodeBookTests com Java, Spring Boot, Angular e MySQL."
+                  }
+                ]
               }
             }
           },
@@ -136,25 +192,35 @@
             "title": "PROJETOS",
             "strong": "PESSOAIS",
             "techLabel": "Tecnologias usadas",
+            "linkLabels": {"code": "Código (GitLab)", "live": "Painel ao vivo (Tableau)"},
             "items": {
               "saleslens": {
                 "name": "SalesLens",
                 "subtitle": "Análise de vendas no varejo",
                 "points": [
-                  "Limpei 541 mil registros reais de vendas de uma loja online em Python e os carreguei no AWS RDS para análise em SQL.",
-                  "Criei painéis no Tableau e no Power BI e um relatório em Excel sobre principais produtos, tendências de vendas e clientes.",
-                  "Criei um modelo de ML para prever clientes recorrentes; ele encontrou 65% deles, contra 38% de uma regra simples."
+                  "Limpei 541.909 registros de vendas; mantive as devoluções como valores negativos para não contar cerca de £245 mil em vendas canceladas.",
+                  "Criei views em SQL e respondi 6 perguntas de negócio no PostgreSQL (AWS RDS).",
+                  "Modelo de clientes recorrentes: 65% de recall contra 38% de uma regra simples, com a mesma precisão de 75%.",
+                  "Painel ao vivo no Tableau, painel de clientes no Power BI e um relatório em Excel gerado automaticamente.",
+                  "Docker + Terraform (EC2, RDS) + GitLab CI em 3 etapas; resultados verificados diretamente no banco de dados na nuvem."
                 ],
                 "tech": [
                   "Python",
                   "SQL",
-                  "AWS EC2/RDS",
+                  "PostgreSQL",
+                  "AWS",
                   "Docker",
-                  "GitLab",
+                  "Terraform",
+                  "GitLab CI",
+                  "scikit-learn",
                   "Tableau",
                   "Power BI",
                   "Excel"
-                ]
+                ],
+                "links": {
+                  "code": "https://gitlab.com/sauravchangde/saleslens",
+                  "live": "https://public.tableau.com/app/profile/saurav.changde/viz/SalesLens_17957389580210/SalesLensRetailSalesOverview"
+                }
               },
               "crashanalysis": {
                 "name": "Análise de acidentes no Colorado",
