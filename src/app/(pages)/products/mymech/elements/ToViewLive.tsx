@@ -3,7 +3,7 @@ import { Ripple } from "@/components/misc";
 import { useTranslation } from "react-i18next";
 import Link, { LinkProps } from "next/link";
 
-export const ToViewLive = ({ href, ...rest }: LinkProps) => {
+export const ToViewLive = ({ href, label, ...rest }: LinkProps & { label?: string }) => {
 
     const { t } = useTranslation("global");
 
@@ -27,7 +27,7 @@ export const ToViewLive = ({ href, ...rest }: LinkProps) => {
             {...rest}
         >
             <Ripple />
-            {t('pages.products.mymech.view')}
+            {label ?? t('pages.products.mymech.view')}
         </Link>
     )
 

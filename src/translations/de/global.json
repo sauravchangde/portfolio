@@ -90,6 +90,18 @@
             "title": "NEUESTE",
             "strong": "PRODUKTE",
             "products": {
+              "arterial": {
+                "alt": "Website der Straßeninfrastruktur-Plattform Arterial",
+                "name": "Arterial",
+                "description": "Inventar der Straßeninfrastruktur",
+                "status": "Live"
+              },
+              "saleslens": {
+                "alt": "SalesLens-Verkaufsdashboard",
+                "name": "SalesLens",
+                "description": "Analyse von Einzelhandelsverkäufen",
+                "status": "Persönlich"
+              },
               "mymech": {
                 "alt": "Foto von MyMech LLC",
                 "name": "MyMech",
@@ -399,6 +411,55 @@
               "alt": "MyMech LLM-Chatbot"
             }
           }
+        },
+        "saleslens": {
+          "title": "SalesLens",
+          "subtitle": "Analyse von Einzelhandelsverkäufen · Persönliches Projekt · Nov. 2026",
+          "description": "SalesLens nimmt ein Jahr Rohbestellungen eines echten britischen Online-Geschenkeshops (541.909 Zeilen) und macht daraus Antworten, mit denen ein Filialleiter arbeiten kann: was sich wann verkauft, woher die Umsätze kommen und welche Kunden wahrscheinlich wieder kaufen. Ich habe die Daten in Python bereinigt, in PostgreSQL auf AWS RDS geladen, Geschäftsfragen in SQL beantwortet und Dashboards in Tableau und Power BI gebaut. Ein logistisches Regressionsmodell, fair an einem späteren Zeitraum getestet, findet bei gleicher Präzision 1,7-mal so viele wiederkehrende Kunden wie eine einfache Regel „kürzlich gekauft“.",
+          "view": "Live-Dashboard ansehen",
+          "code": "Code ansehen",
+          "navAriaLabel": "Externe Links zu SalesLens",
+          "images": {
+            "hero": {
+              "alt": "SalesLens-Kennzahlen: 9,79 Mio. £ Nettoumsatz, 19.773 Bestellungen, 495 £ durchschnittlicher Bestellwert, 4,7 % Retourenquote"
+            }
+          },
+          "roles": {
+            "ulAriaLabel": "Was ich für SalesLens gebaut habe",
+            "cleaning": {
+              "title": "Datenbereinigung",
+              "description": "541.909 Zeilen mit pandas bereinigt. Retouren als negative Werte behalten, wodurch rund 245.000 £ stornierter Umsatz nicht mitgezählt wurden, und Gebühren von Produkten getrennt."
+            },
+            "sql": {
+              "title": "SQL und Datenbank",
+              "description": "PostgreSQL 16 auf AWS RDS (gleiches Schema auf SQLite für Tests), vier SQL-Views und sechs Geschäftsfragen in SQL beantwortet."
+            },
+            "ml": {
+              "title": "Wiederkäufer-Modell",
+              "description": "Logistische Regression, trainiert auf einem Stand vom 1. Juni 2011 und getestet am 1. Sep. 2011: 65 % Recall gegenüber 38 % bei einer einfachen Regel, bei gleicher Präzision von 75 %."
+            },
+            "dashboards": {
+              "title": "Dashboards",
+              "description": "Ein Live-Dashboard in Tableau, ein Kunden-Dashboard in Power BI mit DAX-Measures und eine automatisch erstellte monatliche Excel-Übersicht."
+            },
+            "cloud": {
+              "title": "Cloud und DevOps",
+              "description": "Ein Docker-Image; EC2 und RDS mit Terraform aufgebaut; dreistufige GitLab CI. Auf AWS bereitgestellt und geprüft, danach abgebaut, um die Kosten nahe null zu halten."
+            },
+            "testing": {
+              "title": "Tests",
+              "description": "Fünf pytest-Tests prüfen die Bereinigungsregeln, stornierte Bestellungen, Produktnamen, die SQL-Views und dass das Modell keine Datenlecks hat."
+            }
+          },
+          "findingsTitle": "Wichtigste Erkenntnisse",
+          "findings": [
+            "Gesamter Nettoumsatz von 9,79 Mio. £ im Jahr.",
+            "Bester Monat: Nov. 2011 mit 1,43 Mio. £ aus 2.751 Bestellungen, etwa doppelt so viel wie im August, als das Weihnachtsgeschäft begann.",
+            "Die besten 10 % der Kunden bringen 60 % des Umsatzes.",
+            "Großbritannien macht 84,8 % des Umsatzes aus; außerhalb kaufen die Niederlande, Irland und Deutschland am meisten.",
+            "Kunden, die als wahrscheinliche Wiederkäufer markiert sind, stehen für 92,3 % der Kundenausgaben."
+          ],
+          "note": "Persönliches Projekt mit dem öffentlichen UCI-Datensatz „Online Retail“. Die Modellergebnisse stammen aus einem historischen Test."
         }
       }
     },

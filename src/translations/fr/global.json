@@ -90,6 +90,18 @@
             "title": "PRODUITS",
             "strong": "RÉCENTS",
             "products": {
+              "arterial": {
+                "alt": "Site de la plateforme d'infrastructure routière Arterial",
+                "name": "Arterial",
+                "description": "Inventaire des infrastructures routières",
+                "status": "En ligne"
+              },
+              "saleslens": {
+                "alt": "Tableau de bord des ventes SalesLens",
+                "name": "SalesLens",
+                "description": "Analyse des ventes au détail",
+                "status": "Personnel"
+              },
               "mymech": {
                 "alt": "Photo de MyMech LLC",
                 "name": "MyMech",
@@ -399,6 +411,55 @@
               "alt": "Chatbot LLM de MyMech"
             }
           }
+        },
+        "saleslens": {
+          "title": "SalesLens",
+          "subtitle": "Analyse des ventes au détail · Projet personnel · nov. 2026",
+          "description": "SalesLens prend une année de commandes brutes d'une vraie boutique de cadeaux en ligne au Royaume-Uni (541 909 lignes) et les transforme en réponses exploitables par un gérant : ce qui se vend et quand, d'où viennent les ventes et quels clients risquent de racheter. J'ai nettoyé les données en Python, je les ai chargées dans PostgreSQL sur AWS RDS, j'ai répondu à des questions métier en SQL et j'ai créé des tableaux de bord dans Tableau et Power BI. Un modèle de régression logistique, évalué honnêtement sur une période ultérieure, trouve 1,7 fois plus de clients récurrents qu'une simple règle « a acheté récemment », à précision égale.",
+          "view": "Voir le tableau de bord",
+          "code": "Voir le code",
+          "navAriaLabel": "Liens externes de SalesLens",
+          "images": {
+            "hero": {
+              "alt": "Chiffres clés de SalesLens : 9,79 M£ de ventes nettes, 19 773 commandes, panier moyen de 495 £, taux de retour de 4,7 %"
+            }
+          },
+          "roles": {
+            "ulAriaLabel": "Ce que j'ai construit pour SalesLens",
+            "cleaning": {
+              "title": "Nettoyage des données",
+              "description": "Nettoyage de 541 909 lignes avec pandas. Les retours sont gardés en négatif, ce qui évite de compter environ 245 000 £ de ventes annulées, et les frais sont séparés des produits."
+            },
+            "sql": {
+              "title": "SQL et base de données",
+              "description": "PostgreSQL 16 sur AWS RDS (même schéma sur SQLite pour les tests), quatre vues SQL et six questions métier traitées en SQL."
+            },
+            "ml": {
+              "title": "Modèle de rachat",
+              "description": "Régression logistique entraînée sur un instantané au 1er juin 2011 et testée au 1er sept. 2011 : 65 % de rappel contre 38 % pour une règle simple, à la même précision de 75 %."
+            },
+            "dashboards": {
+              "title": "Tableaux de bord",
+              "description": "Un tableau de bord Tableau en ligne, un tableau de bord clients Power BI avec des mesures DAX et un résumé mensuel Excel généré automatiquement."
+            },
+            "cloud": {
+              "title": "Cloud et DevOps",
+              "description": "Une image Docker ; EC2 et RDS créés avec Terraform ; une CI GitLab en 3 étapes. Déployé et vérifié sur AWS, puis arrêté pour garder des coûts quasi nuls."
+            },
+            "testing": {
+              "title": "Tests",
+              "description": "Cinq tests pytest couvrent les règles de nettoyage, les commandes annulées, les noms de produits, les vues SQL et l'absence de fuite de données dans le modèle."
+            }
+          },
+          "findingsTitle": "Principaux résultats",
+          "findings": [
+            "Ventes nettes totales de 9,79 M£ sur l'année.",
+            "Meilleur mois : nov. 2011, 1,43 M£ pour 2 751 commandes, environ le double d'août avec le début des achats de fêtes.",
+            "Les 10 % de meilleurs clients génèrent 60 % des ventes.",
+            "Le Royaume-Uni représente 84,8 % des ventes ; hors Royaume-Uni, les Pays-Bas, l'Irlande et l'Allemagne achètent le plus.",
+            "Les clients jugés susceptibles de racheter représentent 92,3 % des dépenses clients."
+          ],
+          "note": "Projet personnel sur le jeu de données public « Online Retail » de l'UCI. Les résultats du modèle proviennent d'un test historique."
         }
       }
     },
