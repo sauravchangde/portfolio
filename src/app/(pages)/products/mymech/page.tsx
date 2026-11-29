@@ -1,6 +1,6 @@
 'use client';
 
-import { Desc, Hero, ToViewLive, Subtitle, Title, ToRepo, Role, Page as Image } from "./elements";
+import { Desc, Hero, Subtitle, Title, Role, Page as Image } from "./elements";
 import { IconCode, IconDatabase, IconMail, IconRocket, IconShield, IconSparkles } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
@@ -36,11 +36,6 @@ const Page = () => {
                 <Subtitle>{t('pages.products.mymech.subtitle')}</Subtitle>
                 <Desc id="product-desc">{t('pages.products.mymech.description')}</Desc>
             </header>
-            <nav aria-label={t('pages.products.mymech.navAriaLabel')}>
-                <ul className="flex items-center gap-6 insm:flex-col">
-                    <li><ToViewLive href='https://mymech-frontend.vercel.app/' /></li>
-                </ul>
-            </nav>
             <ul
                 aria-label={t('pages.products.mymech.roles.ulAriaLabel')}
                 className="grid grid-cols-2 gap-6 insm:grid-cols-1"
