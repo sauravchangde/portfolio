@@ -90,6 +90,18 @@
                     "title": "MOST RECENT",
                     "strong": "PRODUCTS",
                     "products": {
+                        "arterial": {
+                            "alt": "Arterial road infrastructure platform website",
+                            "name": "Arterial",
+                            "description": "Road Infrastructure Inventory",
+                            "status": "Live"
+                        },
+                        "saleslens": {
+                            "alt": "SalesLens retail sales dashboard",
+                            "name": "SalesLens",
+                            "description": "Retail Sales Analytics",
+                            "status": "Personal"
+                        },
                         "mymech": {
                             "alt": "Photo of MyMech LLC",
                             "name": "MyMech",
@@ -399,6 +411,55 @@
                         "alt": "MyMech LLM Chat Bot"
                     }
                 }
+            },
+            "saleslens": {
+                "title": "SalesLens",
+                "subtitle": "Retail Sales Analytics · Personal project · Nov 2026",
+                "description": "SalesLens takes a year of raw orders from a real UK online gift store (541,909 rows) and turns them into answers a store manager can act on: what sells and when, where sales come from, and which customers are likely to buy again. I cleaned the data in Python, loaded it into PostgreSQL on AWS RDS, answered business questions in SQL, and built dashboards in Tableau and Power BI. A logistic regression model, tested fairly on a later time period, finds 1.7x as many returning customers as a simple \"bought recently\" rule at the same precision.",
+                "view": "View live dashboard",
+                "code": "View code",
+                "navAriaLabel": "External links for SalesLens",
+                "images": {
+                    "hero": {
+                        "alt": "SalesLens headline numbers: £9.79M net sales, 19,773 orders, £495 average order value, 4.7% return rate"
+                    }
+                },
+                "roles": {
+                    "ulAriaLabel": "What I built for SalesLens",
+                    "cleaning": {
+                        "title": "Data cleaning",
+                        "description": "Cleaned 541,909 rows in pandas. Kept returns as negatives, which avoided counting about £245K of cancelled sales, and separated fees from products."
+                    },
+                    "sql": {
+                        "title": "SQL & database",
+                        "description": "PostgreSQL 16 on AWS RDS (same schema on SQLite for tests), four SQL views, and six business questions answered in SQL."
+                    },
+                    "ml": {
+                        "title": "Repeat-buyer model",
+                        "description": "Logistic regression trained on a 1 Jun 2011 snapshot and tested on 1 Sep 2011: 65% recall vs 38% for a simple rule, at the same 75% precision."
+                    },
+                    "dashboards": {
+                        "title": "Dashboards",
+                        "description": "A live Tableau dashboard, a Power BI customer dashboard with DAX measures, and an auto-generated Excel monthly summary."
+                    },
+                    "cloud": {
+                        "title": "Cloud & DevOps",
+                        "description": "One Docker image; EC2 and RDS built with Terraform; a 3-stage GitLab CI. Deployed and verified on AWS, then torn down to keep costs near zero."
+                    },
+                    "testing": {
+                        "title": "Testing",
+                        "description": "Five pytest tests cover the cleaning rules, cancelled orders, product names, the SQL views and no data leakage in the model."
+                    }
+                },
+                "findingsTitle": "Key findings",
+                "findings": [
+                    "Total net sales of £9.79M over the year.",
+                    "Best month: Nov 2011, £1.43M from 2,751 orders, roughly double August as holiday buying started.",
+                    "The top 10% of customers bring in 60% of sales.",
+                    "The UK is 84.8% of sales; outside it, the Netherlands, Ireland and Germany buy the most.",
+                    "Customers marked likely to buy again hold 92.3% of customer spend."
+                ],
+                "note": "Personal project on the public UCI \"Online Retail\" dataset. Model results come from a historical test."
             }
         }
     },

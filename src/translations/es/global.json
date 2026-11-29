@@ -90,6 +90,18 @@
             "title": "PRODUCTOS",
             "strong": "RECIENTES",
             "products": {
+              "arterial": {
+                "alt": "Sitio web de la plataforma de infraestructura vial Arterial",
+                "name": "Arterial",
+                "description": "Inventario de infraestructura vial",
+                "status": "En vivo"
+              },
+              "saleslens": {
+                "alt": "Panel de ventas de SalesLens",
+                "name": "SalesLens",
+                "description": "Análisis de ventas minoristas",
+                "status": "Personal"
+              },
               "mymech": {
                 "alt": "Foto de MyMech LLC",
                 "name": "MyMech",
@@ -399,6 +411,55 @@
               "alt": "Chatbot LLM de MyMech"
             }
           }
+        },
+        "saleslens": {
+          "title": "SalesLens",
+          "subtitle": "Análisis de ventas minoristas · Proyecto personal · nov 2026",
+          "description": "SalesLens toma un año de pedidos en bruto de una tienda online de regalos real del Reino Unido (541.909 filas) y los convierte en respuestas útiles para un gerente: qué se vende y cuándo, de dónde vienen las ventas y qué clientes probablemente volverán a comprar. Limpié los datos en Python, los cargué en PostgreSQL en AWS RDS, respondí preguntas de negocio en SQL y creé paneles en Tableau y Power BI. Un modelo de regresión logística, evaluado de forma justa en un periodo posterior, encuentra 1,7 veces más clientes recurrentes que una regla simple de \"compró hace poco\", con la misma precisión.",
+          "view": "Ver panel en vivo",
+          "code": "Ver código",
+          "navAriaLabel": "Enlaces externos de SalesLens",
+          "images": {
+            "hero": {
+              "alt": "Cifras principales de SalesLens: £9,79 M en ventas netas, 19.773 pedidos, valor medio de pedido de £495, tasa de devolución del 4,7%"
+            }
+          },
+          "roles": {
+            "ulAriaLabel": "Lo que construí en SalesLens",
+            "cleaning": {
+              "title": "Limpieza de datos",
+              "description": "Limpié 541.909 filas con pandas. Mantuve las devoluciones como negativas, evitando contar unos £245 mil en ventas canceladas, y separé las comisiones de los productos."
+            },
+            "sql": {
+              "title": "SQL y base de datos",
+              "description": "PostgreSQL 16 en AWS RDS (el mismo esquema en SQLite para pruebas), cuatro vistas SQL y seis preguntas de negocio respondidas en SQL."
+            },
+            "ml": {
+              "title": "Modelo de recompra",
+              "description": "Regresión logística entrenada con una instantánea del 1 jun 2011 y evaluada el 1 sep 2011: 65% de recall frente al 38% de una regla simple, con la misma precisión del 75%."
+            },
+            "dashboards": {
+              "title": "Paneles",
+              "description": "Un panel en vivo en Tableau, un panel de clientes en Power BI con medidas DAX y un resumen mensual en Excel generado automáticamente."
+            },
+            "cloud": {
+              "title": "Nube y DevOps",
+              "description": "Una imagen Docker; EC2 y RDS creados con Terraform; GitLab CI en 3 etapas. Desplegado y verificado en AWS y luego apagado para mantener el costo casi en cero."
+            },
+            "testing": {
+              "title": "Pruebas",
+              "description": "Cinco pruebas con pytest cubren las reglas de limpieza, los pedidos cancelados, los nombres de productos, las vistas SQL y la ausencia de fuga de datos en el modelo."
+            }
+          },
+          "findingsTitle": "Hallazgos clave",
+          "findings": [
+            "Ventas netas totales de £9,79 M en el año.",
+            "Mejor mes: nov 2011, £1,43 M en 2.751 pedidos, casi el doble que agosto al empezar las compras navideñas.",
+            "El 10% de los mejores clientes aporta el 60% de las ventas.",
+            "El Reino Unido supone el 84,8% de las ventas; fuera de él, Países Bajos, Irlanda y Alemania son los que más compran.",
+            "Los clientes marcados como probables recompradores concentran el 92,3% del gasto de clientes."
+          ],
+          "note": "Proyecto personal con el conjunto de datos público \"Online Retail\" de UCI. Los resultados del modelo proceden de una prueba histórica."
         }
       }
     },
