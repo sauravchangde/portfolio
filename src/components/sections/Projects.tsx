@@ -5,7 +5,7 @@ import { IconArrowUpRight } from "@tabler/icons-react";
 import { Section, Strong, Title } from "./elements";
 import { useTranslation } from "react-i18next";
 
-const projects = ['saleslens', 'crashanalysis', 'vocalscribe'] as const;
+const projects = ['saleslens', 'crashanalysis', 'vocalscribe', 'ucdctf'] as const;
 
 export const Projects = (props: React.HTMLAttributes<HTMLElement>) => {
 
@@ -65,7 +65,7 @@ export const Projects = (props: React.HTMLAttributes<HTMLElement>) => {
                                                     rel="noopener noreferrer"
                                                     className="inline-flex items-center gap-1 font-semibold text-sm text-primary hover:underline outline-custom"
                                                 >
-                                                    {t(`pages.main.sections.projects.linkLabels.${k}`)}
+                                                    {t(`${base}.linkLabels.${k}`, { defaultValue: t(`pages.main.sections.projects.linkLabels.${k}`) })}
                                                     <IconArrowUpRight size={16} aria-hidden="true" />
                                                 </a>
                                             </li>

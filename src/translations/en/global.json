@@ -102,11 +102,17 @@
                             "description": "Retail Sales Analytics",
                             "status": "Personal"
                         },
+                        "ucdctf": {
+                            "alt": "UCDCTF Challenge welcome page with level buttons",
+                            "name": "UCDCTF Challenge",
+                            "description": "Cybersecurity CTF Game",
+                            "status": "Live"
+                        },
                         "mymech": {
                             "alt": "Photo of MyMech LLC",
                             "name": "MyMech",
                             "description": "Vehicle Maintenance System",
-                            "status": "Live"
+                            "status": "Archived"
                         }
                     }
                 },
@@ -262,6 +268,26 @@
                                 "Whisper",
                                 "Streamlit"
                             ]
+                        },
+                        "ucdctf": {
+                            "name": "UCDCTF Challenge",
+                            "linkLabels": {"code": "Code (GitHub)", "live": "Live site"},
+                            "subtitle": "Cybersecurity CTF game · CU Denver · 2024",
+                            "points": [
+                                "Built with Sunil Vechalapu at CU Denver, under the guidance of Prof. Haadi Jafarian: a browser-based capture-the-flag game where solving each level unlocks the next.",
+                                "Levels include cryptography puzzles, a cipher hidden in an image and an audio file, SQL injection, and finding an encrypted flag in a network capture with Wireshark."
+                            ],
+                            "tech": [
+                                "React",
+                                "React Router",
+                                "JavaScript",
+                                "CSS",
+                                "Vercel"
+                            ],
+                            "links": {
+                                "code": "https://github.com/sauravchangde/UCDCTF_Challenge",
+                                "live": "https://ucdctf-challenge.vercel.app/"
+                            }
                         }
                     }
                 },
