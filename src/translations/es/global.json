@@ -240,6 +240,29 @@
                   "live": "https://public.tableau.com/app/profile/saurav.changde/viz/SalesLens_17957389580210/SalesLensRetailSalesOverview"
                 }
               },
+              "leadlatch": {
+                "name": "LeadLatch",
+                "subtitle": "Captación de clientes con IA de voz",
+                "linkLabels": {
+                  "code": "Código (GitHub)"
+                },
+                "points": [
+                  "Un agente telefónico de IA (Retell) atiende las llamadas de empresas de servicios para el hogar, anota el problema y reserva una cita.",
+                  "Al terminar la llamada, un webhook firmado guarda al cliente, el problema, la cita y la transcripción como un lead; si la persona vuelve a llamar, se actualiza su lead en lugar de duplicarlo.",
+                  "Un panel mueve cada lead de nuevo a contactado, reservado y cerrado; un simulador de 50 llamadas lo muestra funcionando sin línea telefónica."
+                ],
+                "tech": [
+                  "Python",
+                  "FastAPI",
+                  "SQLAlchemy",
+                  "PostgreSQL",
+                  "SQLite",
+                  "Retell AI"
+                ],
+                "links": {
+                  "code": "https://github.com/sauravchangde/leadlatch"
+                }
+              },
               "crashanalysis": {
                 "name": "Análisis de accidentes en Colorado",
                 "subtitle": "Estudio de seguridad vial",

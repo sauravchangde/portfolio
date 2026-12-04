@@ -240,6 +240,29 @@
                   "live": "https://public.tableau.com/app/profile/saurav.changde/viz/SalesLens_17957389580210/SalesLensRetailSalesOverview"
                 }
               },
+              "leadlatch": {
+                "name": "LeadLatch",
+                "subtitle": "Lead-Erfassung per Sprach-KI",
+                "linkLabels": {
+                  "code": "Code (GitHub)"
+                },
+                "points": [
+                  "Ein KI-Telefonagent (Retell) nimmt Anrufe für Handwerksbetriebe an, notiert das Problem und bucht einen Termin.",
+                  "Nach dem Anruf speichert ein signierter Webhook Anrufer, Anliegen, Termin und Transkript als Lead; ruft jemand erneut an, wird sein Lead aktualisiert statt doppelt angelegt.",
+                  "Ein Dashboard führt jeden Lead von neu über kontaktiert und gebucht bis abgeschlossen; ein Simulator mit 50 Anrufen zeigt das Ganze ohne Telefonleitung."
+                ],
+                "tech": [
+                  "Python",
+                  "FastAPI",
+                  "SQLAlchemy",
+                  "PostgreSQL",
+                  "SQLite",
+                  "Retell AI"
+                ],
+                "links": {
+                  "code": "https://github.com/sauravchangde/leadlatch"
+                }
+              },
               "crashanalysis": {
                 "name": "Unfallanalyse Colorado",
                 "subtitle": "Studie zur Verkehrssicherheit",
