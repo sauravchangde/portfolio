@@ -34,7 +34,7 @@ export const Home = (props: React.HTMLAttributes<HTMLElement>) => {
                     <DD>{t('pages.main.sections.home.numbers.projects')}</DD>
                 </D>
                 <D>
-                    <DT>4</DT>
+                    <DT>3</DT>
                     <DD>{t('pages.main.sections.home.numbers.products')}</DD>
                 </D>
             </dl>
