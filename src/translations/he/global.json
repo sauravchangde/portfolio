@@ -90,6 +90,12 @@
             "title": "מוצרים",
             "strong": "אחרונים",
             "products": {
+              "opsaihub": {
+                  "alt": "לוח הבקרה של OpsAI Hub המדרג תרחישי שימוש ב-AI לפי עדיפות",
+                  "name": "OpsAI Hub",
+                  "description": "תיק תרחישי שימוש ב-AI",
+                  "status": "פעיל"
+              },
               "arterial": {
                 "alt": "אתר פלטפורמת תשתיות הכבישים Arterial",
                 "name": "Arterial",

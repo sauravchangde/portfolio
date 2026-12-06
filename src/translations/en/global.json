@@ -79,7 +79,7 @@
                     "numbers": {
                         "years": "YEARS OF EXPERIENCE",
                         "projects": "COMPLETED PROJECTS",
-                        "products": "PRODUCT LAUNCHED"
+                        "products": "PRODUCTS LAUNCHED"
                     },
                     "buttons": {
                         "contact": "Let's Talk",
@@ -90,6 +90,12 @@
                     "title": "MOST RECENT",
                     "strong": "PRODUCTS",
                     "products": {
+                        "opsaihub": {
+                            "alt": "OpsAI Hub dashboard ranking AI use cases by priority",
+                            "name": "OpsAI Hub",
+                            "description": "AI Use-Case Portfolio",
+                            "status": "Live"
+                        },
                         "arterial": {
                             "alt": "Arterial road infrastructure platform website",
                             "name": "Arterial",

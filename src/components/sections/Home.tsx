@@ -30,11 +30,11 @@ export const Home = (props: React.HTMLAttributes<HTMLElement>) => {
                     <DD>{t('pages.main.sections.home.numbers.years')}</DD>
                 </D>
                 <D>
-                    <DT>4</DT>
+                    <DT>6</DT>
                     <DD>{t('pages.main.sections.home.numbers.projects')}</DD>
                 </D>
                 <D>
-                    <DT>1</DT>
+                    <DT>4</DT>
                     <DD>{t('pages.main.sections.home.numbers.products')}</DD>
                 </D>
             </dl>

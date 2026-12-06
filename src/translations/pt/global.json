@@ -90,6 +90,12 @@
             "title": "PRODUTOS",
             "strong": "RECENTES",
             "products": {
+              "opsaihub": {
+                  "alt": "Painel do OpsAI Hub classificando casos de uso de IA por prioridade",
+                  "name": "OpsAI Hub",
+                  "description": "Portfólio de casos de uso de IA",
+                  "status": "No ar"
+              },
               "arterial": {
                 "alt": "Site da plataforma de infraestrutura viária Arterial",
                 "name": "Arterial",
