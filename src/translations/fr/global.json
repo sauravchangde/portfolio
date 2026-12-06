@@ -240,6 +240,33 @@
                   "live": "https://public.tableau.com/app/profile/saurav.changde/viz/SalesLens_17957389580210/SalesLensRetailSalesOverview"
                 }
               },
+              "opsaihub": {
+                "name": "OpsAI Hub",
+                "subtitle": "Portefeuille de cas d'usage IA pour l'industrie",
+                "linkLabels": {
+                  "code": "Code (GitHub)",
+                  "live": "Démo en ligne (mot de passe sur demande)"
+                },
+                "points": [
+                  "Les équipes opérationnelles n'avaient pas de méthode commune pour comparer leurs idées d'IA ; j'ai donc créé une application Flask qui note chaque idée selon sa valeur métier et l'effort requis, et les classe pour les comités de pilotage.",
+                  "Une preuve de concept Azure OpenAI transforme un rapport d'inspection d'isolation en texte libre en liste de dommages et en ordre de réparation provisoire ; chaque constat doit citer le rapport, et un superviseur valide avant tout envoi.",
+                  "L'application mesure combien de constats de l'IA les superviseurs conservent, modifient ou suppriment : la preuve pour passer d'une preuve de concept à un pilote. En ligne sur Azure (Container Apps, PostgreSQL, gpt-5.4-mini), protégée par mot de passe avec un plafond quotidien d'appels au modèle."
+                ],
+                "tech": [
+                  "Python",
+                  "Flask",
+                  "SQLAlchemy",
+                  "PostgreSQL",
+                  "Azure OpenAI",
+                  "Azure Container Apps",
+                  "Docker",
+                  "pytest"
+                ],
+                "links": {
+                  "code": "https://github.com/sauravchangde/opsai-hub",
+                  "live": "https://opsai-hub-9gyipu.greenpond-f8c0b5bc.eastus2.azurecontainerapps.io"
+                }
+              },
               "leadlatch": {
                 "name": "LeadLatch",
                 "subtitle": "Capture de prospects par IA vocale",
