@@ -240,6 +240,29 @@
                   "live": "https://public.tableau.com/app/profile/saurav.changde/viz/SalesLens_17957389580210/SalesLensRetailSalesOverview"
                 }
               },
+              "leadlatch": {
+                "name": "LeadLatch",
+                "subtitle": "לכידת לידים עם בינה מלאכותית קולית",
+                "linkLabels": {
+                  "code": "קוד (GitHub)"
+                },
+                "points": [
+                  "סוכן טלפוני מבוסס בינה מלאכותית (Retell) עונה לשיחות של עסקי שירותי בית, רושם את הבעיה וקובע מועד.",
+                  "בסיום השיחה, webhook חתום שומר את המתקשר, הבעיה, המועד והתמליל כליד; מתקשר חוזר מעדכן את הליד שלו במקום ליצור כפילות.",
+                  "לוח בקרה מעביר כל ליד מחדש לנוצר קשר, נקבע ונסגר; סימולטור של 50 שיחות מדגים את המערכת בלי קו טלפון."
+                ],
+                "tech": [
+                  "Python",
+                  "FastAPI",
+                  "SQLAlchemy",
+                  "PostgreSQL",
+                  "SQLite",
+                  "Retell AI"
+                ],
+                "links": {
+                  "code": "https://github.com/sauravchangde/leadlatch"
+                }
+              },
               "crashanalysis": {
                 "name": "ניתוח תאונות בקולורדו",
                 "subtitle": "מחקר בטיחות בדרכים",

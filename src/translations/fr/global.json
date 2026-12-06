@@ -240,6 +240,29 @@
                   "live": "https://public.tableau.com/app/profile/saurav.changde/viz/SalesLens_17957389580210/SalesLensRetailSalesOverview"
                 }
               },
+              "leadlatch": {
+                "name": "LeadLatch",
+                "subtitle": "Capture de prospects par IA vocale",
+                "linkLabels": {
+                  "code": "Code (GitHub)"
+                },
+                "points": [
+                  "Un agent téléphonique IA (Retell) répond aux appels des entreprises de services à domicile, note le problème et réserve un créneau.",
+                  "À la fin de l'appel, un webhook signé enregistre l'appelant, le problème, le créneau et la transcription comme prospect ; un client qui rappelle met à jour sa fiche au lieu d'en créer une nouvelle.",
+                  "Un tableau de bord fait passer chaque prospect de nouveau à contacté, réservé puis clôturé ; un simulateur de 50 appels le montre en action sans ligne téléphonique."
+                ],
+                "tech": [
+                  "Python",
+                  "FastAPI",
+                  "SQLAlchemy",
+                  "PostgreSQL",
+                  "SQLite",
+                  "Retell AI"
+                ],
+                "links": {
+                  "code": "https://github.com/sauravchangde/leadlatch"
+                }
+              },
               "crashanalysis": {
                 "name": "Analyse des accidents au Colorado",
                 "subtitle": "Étude de sécurité routière",

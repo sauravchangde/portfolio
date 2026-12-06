@@ -240,6 +240,29 @@
                                 "live": "https://public.tableau.com/app/profile/saurav.changde/viz/SalesLens_17957389580210/SalesLensRetailSalesOverview"
                             }
                         },
+                        "leadlatch": {
+                            "name": "LeadLatch",
+                            "subtitle": "Voice-AI Lead Capture",
+                            "linkLabels": {
+                                "code": "Code (GitHub)"
+                            },
+                            "points": [
+                                "An AI phone agent (Retell) answers calls for home-service businesses, notes the problem and books a time.",
+                                "When a call ends, a signed webhook saves the caller, issue, booked slot and transcript as a lead; a repeat caller updates their lead instead of creating a duplicate.",
+                                "A dashboard moves each lead from new to contacted, booked and closed; a 50-call simulator shows it working without a phone line."
+                            ],
+                            "tech": [
+                                "Python",
+                                "FastAPI",
+                                "SQLAlchemy",
+                                "PostgreSQL",
+                                "SQLite",
+                                "Retell AI"
+                            ],
+                            "links": {
+                                "code": "https://github.com/sauravchangde/leadlatch"
+                            }
+                        },
                         "crashanalysis": {
                             "name": "Colorado Crash Analysis",
                             "subtitle": "Traffic Safety Study",

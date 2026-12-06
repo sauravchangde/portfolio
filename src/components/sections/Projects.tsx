@@ -5,7 +5,7 @@ import { IconArrowUpRight } from "@tabler/icons-react";
 import { Section, Strong, Title } from "./elements";
 import { useTranslation } from "react-i18next";
 
-const projects = ['saleslens', 'crashanalysis', 'vocalscribe', 'ucdctf'] as const;
+const projects = ['saleslens', 'leadlatch', 'crashanalysis', 'vocalscribe', 'ucdctf'] as const;
 
 export const Projects = (props: React.HTMLAttributes<HTMLElement>) => {
 
