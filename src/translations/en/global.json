@@ -494,6 +494,55 @@
                     }
                 }
             },
+            "opsaihub": {
+                "title": "OpsAI Hub",
+                "subtitle": "AI Use-Case Portfolio · Personal project · Dec 2026",
+                "description": "OpsAI Hub is a small internal tool for an Operations AI team. Teams submit AI ideas, and each one gets a value, effort and priority score from a simple weighted formula, so a steering committee can see what to fund next. The first proof of concept uses Azure OpenAI to turn an inspector's free-text report on insulated pipes and vessels into a damage list and a draft repair order. Every finding must quote the report, repair actions come from a fixed catalog, and a supervisor approves before anything goes out. The app then counts how many AI findings supervisors kept, edited or removed: the evidence for moving a proof of concept to a pilot.",
+                "view": "View live demo (password on request)",
+                "code": "View code",
+                "navAriaLabel": "External links for OpsAI Hub",
+                "images": {
+                    "hero": {
+                        "alt": "OpsAI Hub page listing six AI use cases ranked by priority, with business unit, stage, quadrant, value and effort"
+                    }
+                },
+                "roles": {
+                    "ulAriaLabel": "What I built for OpsAI Hub",
+                    "scoring": {
+                        "title": "Use-case scoring",
+                        "description": "Value, effort and priority come from a weighted formula kept in a config file and checked on start-up. Ideas move from idea to proof of concept, pilot and rollout, and every change is logged with who made it and why."
+                    },
+                    "extraction": {
+                        "title": "AI extraction",
+                        "description": "Azure OpenAI (gpt-5.4-mini) returns findings in a fixed JSON schema. pydantic checks the output; a malformed answer gets one retry, and a second failure saves nothing."
+                    },
+                    "grounding": {
+                        "title": "Grounding check",
+                        "description": "Every finding must quote words that really appear in the report, or it is flagged for the supervisor. Repair actions come from a fixed catalog, not from model free text."
+                    },
+                    "approval": {
+                        "title": "Human approval",
+                        "description": "The supervisor edits, removes or adds findings and approves with their name. The AI draft is never overwritten, so the app shows exactly how much supervisors changed."
+                    },
+                    "cloud": {
+                        "title": "Cloud & deployment",
+                        "description": "A Docker image on Azure Container Apps (scales to zero) with PostgreSQL 16 on Azure, deployed with one script and with all secrets kept out of the code."
+                    },
+                    "safety": {
+                        "title": "Safety & testing",
+                        "description": "A demo password on every page, a daily cap on model calls that holds across workers, and 38 pytest tests that run in GitHub Actions without an Azure account."
+                    }
+                },
+                "findingsTitle": "Design choices",
+                "findings": [
+                    "A plain weighted formula instead of an ML ranking, so a steering committee can trace every point of a score.",
+                    "The model extracts the facts; fixed rules decide the repair actions, which keeps the wording consistent and easy to audit.",
+                    "A named person approves every AI output.",
+                    "The AI draft and the approved version are kept side by side, as the evidence to scale a use case or stop it.",
+                    "The model sits behind a one-method interface, so the provider can be swapped and tests use a scripted fake."
+                ],
+                "note": "Personal project. All data is made up for the demo; there are no real users or accuracy numbers."
+            },
             "saleslens": {
                 "title": "SalesLens",
                 "subtitle": "Retail Sales Analytics · Personal project · Nov 2026",

@@ -494,6 +494,55 @@
             }
           }
         },
+        "opsaihub": {
+          "title": "OpsAI Hub",
+          "subtitle": "Portfólio de casos de uso de IA · Projeto pessoal · Dez. 2026",
+          "description": "O OpsAI Hub é uma pequena ferramenta interna para uma equipe de IA de Operações. As equipes enviam ideias de IA, e cada uma recebe uma pontuação de valor, esforço e prioridade por uma fórmula ponderada simples, para que um comitê diretor veja o que financiar em seguida. A primeira prova de conceito usa o Azure OpenAI para transformar o relatório em texto livre de um inspetor sobre tubulações e vasos isolados em uma lista de danos e um rascunho de ordem de reparo. Cada achado precisa citar o relatório, as ações de reparo vêm de um catálogo fixo e um supervisor aprova antes de qualquer envio. Depois, o app conta quantos achados da IA os supervisores mantiveram, editaram ou removeram: a evidência para levar uma prova de conceito a um piloto.",
+          "view": "Ver demo ao vivo (senha sob pedido)",
+          "code": "Ver código",
+          "navAriaLabel": "Links externos do OpsAI Hub",
+          "images": {
+            "hero": {
+              "alt": "Página do OpsAI Hub com seis casos de uso de IA ordenados por prioridade, com unidade, etapa, quadrante, valor e esforço"
+            }
+          },
+          "roles": {
+            "ulAriaLabel": "O que construí para o OpsAI Hub",
+            "scoring": {
+              "title": "Pontuação dos casos de uso",
+              "description": "Valor, esforço e prioridade vêm de uma fórmula ponderada guardada em um arquivo de configuração e verificada na inicialização. As ideias passam de ideia a prova de conceito, piloto e implantação, e cada mudança é registrada com quem fez e por quê."
+            },
+            "extraction": {
+              "title": "Extração com IA",
+              "description": "O Azure OpenAI (gpt-5.4-mini) devolve os achados em um esquema JSON fixo. O pydantic confere a saída; uma resposta malformada ganha uma nova tentativa, e uma segunda falha não salva nada."
+            },
+            "grounding": {
+              "title": "Verificação no relatório",
+              "description": "Cada achado precisa citar palavras que realmente aparecem no relatório; caso contrário, é sinalizado para o supervisor. Os reparos vêm de um catálogo fixo, não de texto livre do modelo."
+            },
+            "approval": {
+              "title": "Aprovação humana",
+              "description": "O supervisor edita, remove ou adiciona achados e aprova com seu nome. O rascunho da IA nunca é sobrescrito, então o app mostra exatamente o quanto os supervisores mudaram."
+            },
+            "cloud": {
+              "title": "Nuvem e implantação",
+              "description": "Uma imagem Docker no Azure Container Apps (escala até zero) com PostgreSQL 16 no Azure, implantada com um único script e com todos os segredos fora do código."
+            },
+            "safety": {
+              "title": "Segurança e testes",
+              "description": "Uma senha de demo em todas as páginas, um limite diário de chamadas ao modelo que vale para todos os workers e 38 testes pytest que rodam no GitHub Actions sem conta Azure."
+            }
+          },
+          "findingsTitle": "Escolhas de design",
+          "findings": [
+            "Uma fórmula ponderada simples em vez de um ranking por ML, para que um comitê possa rastrear cada ponto de uma pontuação.",
+            "O modelo extrai os fatos; regras fixas decidem os reparos, o que mantém a redação consistente e fácil de auditar.",
+            "Uma pessoa identificada aprova cada resultado da IA.",
+            "O rascunho da IA e a versão aprovada ficam lado a lado, como evidência para ampliar um caso de uso ou interrompê-lo.",
+            "O modelo fica atrás de uma interface de um único método, então o provedor pode ser trocado e os testes usam um simulador roteirizado."
+          ],
+          "note": "Projeto pessoal. Todos os dados são inventados para a demo; não há usuários reais nem números de precisão."
+        },
         "saleslens": {
           "title": "SalesLens",
           "subtitle": "Análise de vendas no varejo · Projeto pessoal · nov 2026",

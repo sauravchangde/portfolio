@@ -494,6 +494,55 @@
             }
           }
         },
+        "opsaihub": {
+          "title": "OpsAI Hub",
+          "subtitle": "Portafolio de casos de uso de IA · Proyecto personal · Dic. 2026",
+          "description": "OpsAI Hub es una pequeña herramienta interna para un equipo de IA de Operaciones. Los equipos proponen ideas de IA y cada una recibe una puntuación de valor, esfuerzo y prioridad con una fórmula ponderada sencilla, para que un comité de dirección vea qué financiar después. La primera prueba de concepto usa Azure OpenAI para convertir el informe en texto libre de un inspector sobre tuberías y recipientes aislados en una lista de daños y un borrador de orden de reparación. Cada hallazgo debe citar el informe, las acciones de reparación salen de un catálogo fijo y un supervisor aprueba antes de enviar nada. Después, la app cuenta cuántos hallazgos de la IA los supervisores mantuvieron, editaron o eliminaron: la evidencia para pasar de una prueba de concepto a un piloto.",
+          "view": "Ver demo en vivo (contraseña bajo petición)",
+          "code": "Ver código",
+          "navAriaLabel": "Enlaces externos de OpsAI Hub",
+          "images": {
+            "hero": {
+              "alt": "Página de OpsAI Hub con seis casos de uso de IA ordenados por prioridad, con unidad, etapa, cuadrante, valor y esfuerzo"
+            }
+          },
+          "roles": {
+            "ulAriaLabel": "Lo que construí para OpsAI Hub",
+            "scoring": {
+              "title": "Puntuación de casos de uso",
+              "description": "Valor, esfuerzo y prioridad salen de una fórmula ponderada guardada en un archivo de configuración y validada al arrancar. Las ideas pasan de idea a prueba de concepto, piloto y despliegue, y cada cambio queda registrado con quién lo hizo y por qué."
+            },
+            "extraction": {
+              "title": "Extracción con IA",
+              "description": "Azure OpenAI (gpt-5.4-mini) devuelve los hallazgos en un esquema JSON fijo. pydantic revisa la salida; una respuesta mal formada tiene un reintento, y un segundo fallo no guarda nada."
+            },
+            "grounding": {
+              "title": "Verificación con el informe",
+              "description": "Cada hallazgo debe citar palabras que aparecen de verdad en el informe; si no, se marca para el supervisor. Las reparaciones salen de un catálogo fijo, no de texto libre del modelo."
+            },
+            "approval": {
+              "title": "Aprobación humana",
+              "description": "El supervisor edita, elimina o añade hallazgos y aprueba con su nombre. El borrador de la IA nunca se sobrescribe, así que la app muestra exactamente cuánto cambiaron los supervisores."
+            },
+            "cloud": {
+              "title": "Nube y despliegue",
+              "description": "Una imagen Docker en Azure Container Apps (escala a cero) con PostgreSQL 16 en Azure, desplegada con un solo script y con todos los secretos fuera del código."
+            },
+            "safety": {
+              "title": "Seguridad y pruebas",
+              "description": "Una contraseña de demo en cada página, un límite diario de llamadas al modelo que se cumple entre todos los workers y 38 pruebas de pytest que corren en GitHub Actions sin cuenta de Azure."
+            }
+          },
+          "findingsTitle": "Decisiones de diseño",
+          "findings": [
+            "Una fórmula ponderada simple en lugar de un ranking con ML, para que un comité pueda rastrear cada punto de una puntuación.",
+            "El modelo extrae los hechos; reglas fijas deciden las reparaciones, lo que mantiene una redacción coherente y fácil de auditar.",
+            "Una persona con nombre aprueba cada resultado de la IA.",
+            "El borrador de la IA y la versión aprobada se guardan lado a lado, como evidencia para escalar un caso de uso o detenerlo.",
+            "El modelo está detrás de una interfaz de un solo método, así se puede cambiar de proveedor y las pruebas usan un simulador con guion."
+          ],
+          "note": "Proyecto personal. Todos los datos son inventados para la demo; no hay usuarios reales ni cifras de precisión."
+        },
         "saleslens": {
           "title": "SalesLens",
           "subtitle": "Análisis de ventas minoristas · Proyecto personal · nov 2026",
