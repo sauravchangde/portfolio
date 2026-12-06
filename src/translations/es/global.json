@@ -90,6 +90,12 @@
             "title": "PRODUCTOS",
             "strong": "RECIENTES",
             "products": {
+              "opsaihub": {
+                  "alt": "Panel de OpsAI Hub que ordena casos de uso de IA por prioridad",
+                  "name": "OpsAI Hub",
+                  "description": "Portafolio de casos de uso de IA",
+                  "status": "En vivo"
+              },
               "arterial": {
                 "alt": "Sitio web de la plataforma de infraestructura vial Arterial",
                 "name": "Arterial",

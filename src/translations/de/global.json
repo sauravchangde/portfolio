@@ -90,6 +90,12 @@
             "title": "NEUESTE",
             "strong": "PRODUKTE",
             "products": {
+              "opsaihub": {
+                  "alt": "OpsAI-Hub-Dashboard mit KI-Anwendungsfällen nach Priorität",
+                  "name": "OpsAI Hub",
+                  "description": "KI-Use-Case-Portfolio",
+                  "status": "Live"
+              },
               "arterial": {
                 "alt": "Website der Straßeninfrastruktur-Plattform Arterial",
                 "name": "Arterial",
