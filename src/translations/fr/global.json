@@ -494,6 +494,55 @@
             }
           }
         },
+        "opsaihub": {
+          "title": "OpsAI Hub",
+          "subtitle": "Portefeuille de cas d’usage IA · Projet personnel · Déc. 2026",
+          "description": "OpsAI Hub est un petit outil interne pour une équipe IA des opérations. Les équipes proposent des idées d’IA, et chacune reçoit un score de valeur, d’effort et de priorité calculé par une formule pondérée simple, afin qu’un comité de pilotage voie quoi financer ensuite. La première preuve de concept utilise Azure OpenAI pour transformer le rapport libre d’un inspecteur sur des tuyauteries et réservoirs isolés en liste de dommages et en projet d’ordre de réparation. Chaque constat doit citer le rapport, les actions de réparation viennent d’un catalogue fixe, et un superviseur valide avant tout envoi. L’application compte ensuite combien de constats de l’IA les superviseurs ont gardés, modifiés ou supprimés : la preuve pour passer d’une preuve de concept à un pilote.",
+          "view": "Voir la démo en ligne (mot de passe sur demande)",
+          "code": "Voir le code",
+          "navAriaLabel": "Liens externes pour OpsAI Hub",
+          "images": {
+            "hero": {
+              "alt": "Page OpsAI Hub listant six cas d’usage IA classés par priorité, avec unité, étape, quadrant, valeur et effort"
+            }
+          },
+          "roles": {
+            "ulAriaLabel": "Ce que j’ai construit pour OpsAI Hub",
+            "scoring": {
+              "title": "Notation des cas d’usage",
+              "description": "Valeur, effort et priorité viennent d’une formule pondérée stockée dans un fichier de configuration et vérifiée au démarrage. Les idées passent de l’idée à la preuve de concept, au pilote puis au déploiement, et chaque changement est enregistré avec son auteur et sa raison."
+            },
+            "extraction": {
+              "title": "Extraction par IA",
+              "description": "Azure OpenAI (gpt-5.4-mini) renvoie les constats dans un schéma JSON fixe. pydantic vérifie la sortie ; une réponse mal formée a droit à un nouvel essai, et un second échec n’enregistre rien."
+            },
+            "grounding": {
+              "title": "Vérification des sources",
+              "description": "Chaque constat doit citer des mots présents dans le rapport, sinon il est signalé au superviseur. Les actions de réparation viennent d’un catalogue fixe, pas du texte libre du modèle."
+            },
+            "approval": {
+              "title": "Validation humaine",
+              "description": "Le superviseur modifie, supprime ou ajoute des constats et valide avec son nom. Le brouillon de l’IA n’est jamais écrasé, l’application montre donc exactement ce que les superviseurs ont changé."
+            },
+            "cloud": {
+              "title": "Cloud et déploiement",
+              "description": "Une image Docker sur Azure Container Apps (mise à l’échelle jusqu’à zéro) avec PostgreSQL 16 sur Azure, déployée avec un seul script, tous les secrets étant hors du code."
+            },
+            "safety": {
+              "title": "Sécurité et tests",
+              "description": "Un mot de passe de démo sur chaque page, un plafond quotidien d’appels au modèle respecté par tous les workers, et 38 tests pytest exécutés dans GitHub Actions sans compte Azure."
+            }
+          },
+          "findingsTitle": "Choix de conception",
+          "findings": [
+            "Une formule pondérée simple plutôt qu’un classement par ML, pour qu’un comité de pilotage puisse retracer chaque point d’un score.",
+            "Le modèle extrait les faits ; des règles fixes décident des réparations, ce qui garde une formulation cohérente et facile à auditer.",
+            "Une personne nommée valide chaque résultat de l’IA.",
+            "Le brouillon de l’IA et la version validée sont conservés côte à côte, comme preuve pour étendre un cas d’usage ou l’arrêter.",
+            "Le modèle est derrière une interface à une seule méthode : le fournisseur peut être changé et les tests utilisent un faux scénarisé."
+          ],
+          "note": "Projet personnel. Toutes les données sont fictives ; il n’y a ni vrais utilisateurs ni chiffres de précision."
+        },
         "saleslens": {
           "title": "SalesLens",
           "subtitle": "Analyse des ventes au détail · Projet personnel · nov. 2026",
