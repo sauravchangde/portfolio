@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next"
 import Link from "next/link";
 
 const products = [
-    { id: 'opsaihub', href: 'https://github.com/sauravchangde/opsai-hub', image: '/imgs/products/opsaihub/hero.png', external: true },
+    { id: 'opsaihub', href: '/products/opsaihub', image: '/imgs/products/opsaihub/hero.png', external: false },
     { id: 'saleslens', href: '/products/saleslens', image: '/imgs/products/saleslens/hero.png', external: false },
     { id: 'arterial', href: 'https://arterial.us/', image: '/imgs/products/arterial/hero.jpg', external: true },
     { id: 'mymech', href: '/products/mymech', image: '/imgs/products/mymech/hero.png', external: false },

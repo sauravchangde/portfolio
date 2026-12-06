@@ -494,6 +494,55 @@
             }
           }
         },
+        "opsaihub": {
+          "title": "OpsAI Hub",
+          "subtitle": "KI-Use-Case-Portfolio · Persönliches Projekt · Dez. 2026",
+          "description": "OpsAI Hub ist ein kleines internes Tool für ein KI-Team im Bereich Operations. Teams reichen KI-Ideen ein, und jede erhält über eine einfache gewichtete Formel einen Wert-, Aufwands- und Prioritätsscore, damit ein Lenkungsausschuss sieht, was als Nächstes finanziert werden soll. Der erste Proof of Concept nutzt Azure OpenAI, um den Freitextbericht eines Inspektors zu isolierten Rohrleitungen und Behältern in eine Schadensliste und einen Entwurf für einen Reparaturauftrag zu verwandeln. Jeder Befund muss den Bericht zitieren, Reparaturmaßnahmen stammen aus einem festen Katalog, und ein Vorgesetzter gibt frei, bevor etwas rausgeht. Danach zählt die App, wie viele KI-Befunde Vorgesetzte übernommen, geändert oder entfernt haben: der Nachweis, um einen Proof of Concept in einen Pilot zu überführen.",
+          "view": "Live-Demo ansehen (Passwort auf Anfrage)",
+          "code": "Code ansehen",
+          "navAriaLabel": "Externe Links zu OpsAI Hub",
+          "images": {
+            "hero": {
+              "alt": "OpsAI-Hub-Seite mit sechs KI-Anwendungsfällen nach Priorität, mit Geschäftsbereich, Phase, Quadrant, Wert und Aufwand"
+            }
+          },
+          "roles": {
+            "ulAriaLabel": "Was ich für OpsAI Hub gebaut habe",
+            "scoring": {
+              "title": "Bewertung der Use Cases",
+              "description": "Wert, Aufwand und Priorität kommen aus einer gewichteten Formel in einer Konfigurationsdatei, die beim Start geprüft wird. Ideen gehen von der Idee über Proof of Concept und Pilot bis zum Rollout, und jede Änderung wird mit Person und Grund protokolliert."
+            },
+            "extraction": {
+              "title": "KI-Extraktion",
+              "description": "Azure OpenAI (gpt-5.4-mini) liefert Befunde in einem festen JSON-Schema. pydantic prüft die Ausgabe; eine fehlerhafte Antwort bekommt einen zweiten Versuch, und ein zweiter Fehler speichert nichts."
+            },
+            "grounding": {
+              "title": "Quellenprüfung",
+              "description": "Jeder Befund muss Wörter zitieren, die wirklich im Bericht stehen, sonst wird er für den Vorgesetzten markiert. Reparaturmaßnahmen kommen aus einem festen Katalog, nicht aus freiem Modelltext."
+            },
+            "approval": {
+              "title": "Freigabe durch Menschen",
+              "description": "Der Vorgesetzte bearbeitet, entfernt oder ergänzt Befunde und gibt mit seinem Namen frei. Der KI-Entwurf wird nie überschrieben, daher zeigt die App genau, wie viel geändert wurde."
+            },
+            "cloud": {
+              "title": "Cloud & Deployment",
+              "description": "Ein Docker-Image auf Azure Container Apps (skaliert auf null) mit PostgreSQL 16 auf Azure, per Skript bereitgestellt, alle Geheimnisse außerhalb des Codes."
+            },
+            "safety": {
+              "title": "Sicherheit & Tests",
+              "description": "Ein Demo-Passwort auf jeder Seite, ein tägliches Limit für Modellaufrufe, das über alle Worker gilt, und 38 pytest-Tests, die ohne Azure-Konto in GitHub Actions laufen."
+            }
+          },
+          "findingsTitle": "Designentscheidungen",
+          "findings": [
+            "Eine einfache gewichtete Formel statt eines ML-Rankings, damit ein Lenkungsausschuss jeden Punkt eines Scores nachvollziehen kann.",
+            "Das Modell extrahiert die Fakten; feste Regeln bestimmen die Reparaturmaßnahmen, so bleibt die Formulierung einheitlich und prüfbar.",
+            "Eine namentlich genannte Person gibt jede KI-Ausgabe frei.",
+            "KI-Entwurf und freigegebene Version werden nebeneinander gespeichert, als Nachweis, um einen Use Case auszuweiten oder zu stoppen.",
+            "Das Modell steckt hinter einer Schnittstelle mit einer Methode, so lässt sich der Anbieter wechseln und Tests nutzen eine skriptbasierte Attrappe."
+          ],
+          "note": "Persönliches Projekt. Alle Daten sind für die Demo erfunden; es gibt keine echten Nutzer und keine Genauigkeitszahlen."
+        },
         "saleslens": {
           "title": "SalesLens",
           "subtitle": "Analyse von Einzelhandelsverkäufen · Persönliches Projekt · Nov. 2026",
