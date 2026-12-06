@@ -240,6 +240,33 @@
                   "live": "https://public.tableau.com/app/profile/saurav.changde/viz/SalesLens_17957389580210/SalesLensRetailSalesOverview"
                 }
               },
+              "opsaihub": {
+                "name": "OpsAI Hub",
+                "subtitle": "Portafolio de casos de uso de IA para operaciones industriales",
+                "linkLabels": {
+                  "code": "Código (GitHub)",
+                  "live": "Demo en vivo (contraseña a petición)"
+                },
+                "points": [
+                  "Los equipos de operaciones no tenían una forma común de comparar ideas de IA, así que creé una app en Flask que puntúa cada idea por valor de negocio y esfuerzo y las ordena para los comités de dirección.",
+                  "Una prueba de concepto con Azure OpenAI convierte un informe de inspección de aislamiento en texto libre en una lista de daños y un borrador de orden de reparación; cada hallazgo debe citar el informe y un supervisor lo aprueba antes de que salga nada.",
+                  "La app mide cuántos hallazgos de la IA los supervisores mantienen, editan o eliminan: la evidencia para pasar de prueba de concepto a piloto. En vivo en Azure (Container Apps, PostgreSQL, gpt-5.4-mini), con contraseña y un límite diario de llamadas al modelo."
+                ],
+                "tech": [
+                  "Python",
+                  "Flask",
+                  "SQLAlchemy",
+                  "PostgreSQL",
+                  "Azure OpenAI",
+                  "Azure Container Apps",
+                  "Docker",
+                  "pytest"
+                ],
+                "links": {
+                  "code": "https://github.com/sauravchangde/opsai-hub",
+                  "live": "https://opsai-hub-9gyipu.greenpond-f8c0b5bc.eastus2.azurecontainerapps.io"
+                }
+              },
               "leadlatch": {
                 "name": "LeadLatch",
                 "subtitle": "Captación de clientes con IA de voz",

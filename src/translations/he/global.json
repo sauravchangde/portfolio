@@ -240,6 +240,33 @@
                   "live": "https://public.tableau.com/app/profile/saurav.changde/viz/SalesLens_17957389580210/SalesLensRetailSalesOverview"
                 }
               },
+              "opsaihub": {
+                "name": "OpsAI Hub",
+                "subtitle": "תיק מקרי שימוש בבינה מלאכותית לתפעול תעשייתי",
+                "linkLabels": {
+                  "code": "קוד (GitHub)",
+                  "live": "הדגמה חיה (סיסמה לפי בקשה)"
+                },
+                "points": [
+                  "לצוותי התפעול לא הייתה דרך אחידה להשוות רעיונות בינה מלאכותית, ולכן בניתי אפליקציית Flask שמדרגת כל רעיון לפי ערך עסקי ומאמץ ומסדרת אותם לוועדות ההיגוי.",
+                  "הוכחת היתכנות עם Azure OpenAI הופכת דוח בדיקת בידוד בטקסט חופשי לרשימת נזקים ולטיוטת הזמנת תיקון; כל ממצא חייב לצטט את הדוח, ומפקח מאשר לפני שמשהו יוצא.",
+                  "האפליקציה מודדת כמה ממצאי בינה מלאכותית המפקחים משאירים, עורכים או מוחקים – הראיה למעבר מהוכחת היתכנות לפיילוט. פועלת ב-Azure (Container Apps, PostgreSQL, gpt-5.4-mini) מאחורי סיסמה ועם מכסה יומית לקריאות למודל."
+                ],
+                "tech": [
+                  "Python",
+                  "Flask",
+                  "SQLAlchemy",
+                  "PostgreSQL",
+                  "Azure OpenAI",
+                  "Azure Container Apps",
+                  "Docker",
+                  "pytest"
+                ],
+                "links": {
+                  "code": "https://github.com/sauravchangde/opsai-hub",
+                  "live": "https://opsai-hub-9gyipu.greenpond-f8c0b5bc.eastus2.azurecontainerapps.io"
+                }
+              },
               "leadlatch": {
                 "name": "LeadLatch",
                 "subtitle": "לכידת לידים עם בינה מלאכותית קולית",

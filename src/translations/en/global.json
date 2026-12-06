@@ -240,6 +240,33 @@
                                 "live": "https://public.tableau.com/app/profile/saurav.changde/viz/SalesLens_17957389580210/SalesLensRetailSalesOverview"
                             }
                         },
+                        "opsaihub": {
+                            "name": "OpsAI Hub",
+                            "subtitle": "AI Use-Case Portfolio for Industrial Operations",
+                            "linkLabels": {
+                                "code": "Code (GitHub)",
+                                "live": "Live demo (password on request)"
+                            },
+                            "points": [
+                                "Operations teams had no common way to compare AI ideas, so I built a Flask app that scores each idea on business value and effort and ranks them for steering reviews.",
+                                "An Azure OpenAI proof of concept turns a free-text insulation inspection report into a damage list and a draft repair order; every finding must quote the report, and a supervisor approves before anything goes out.",
+                                "The app tracks how many AI findings supervisors keep, edit or remove, the evidence for moving a proof of concept to a pilot. Live on Azure (Container Apps, PostgreSQL, gpt-5.4-mini) behind a password and a daily cap on model calls."
+                            ],
+                            "tech": [
+                                "Python",
+                                "Flask",
+                                "SQLAlchemy",
+                                "PostgreSQL",
+                                "Azure OpenAI",
+                                "Azure Container Apps",
+                                "Docker",
+                                "pytest"
+                            ],
+                            "links": {
+                                "code": "https://github.com/sauravchangde/opsai-hub",
+                                "live": "https://opsai-hub-9gyipu.greenpond-f8c0b5bc.eastus2.azurecontainerapps.io"
+                            }
+                        },
                         "leadlatch": {
                             "name": "LeadLatch",
                             "subtitle": "Voice-AI Lead Capture",
