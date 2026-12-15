@@ -131,27 +131,10 @@ export const profile = {
 
 export const jobs: Job[] = [
   {
-    id: "trainee",
-    short: "LTIMindtree '20",
-    company: "LTIMindtree",
-    role: "Graduate Engineer Trainee",
-    place: "Mumbai, India",
-    period: "Nov 2020 – Jun 2021",
-    star: "orange",
-    achievements: [
-      {
-        title: "Online Exam Platform Prototype",
-        detail: "Built CodeBookTests in Java, Spring Boot, Angular and MySQL.",
-        planet: "ocean",
-        tools: ["Java", "Spring Boot", "Angular", "MySQL"],
-      },
-    ],
-  },
-  {
     id: "ltim",
-    short: "LTIMindtree '21–23",
+    short: "LTIMindtree",
     company: "LTIMindtree",
-    role: "Cloud Services and Software Engineer",
+    role: "Engineer - Cloud Services and Software",
     place: "Pune, India",
     period: "Jul 2021 – Jun 2023",
     star: "yellow",
@@ -473,8 +456,7 @@ export const voyage: VoyageStop[] = [
   event("cups"),
   event("quasar"),
 
-  chapter({ name: "First jobs", place: "LTIMindtree, India", years: "2020 – 2023", fromYear: 2020.9, toYear: 2023.5 }),
-  job("trainee"),
+  chapter({ name: "First job", place: "LTIMindtree, India", years: "2021 – 2023", fromYear: 2021.5, toYear: 2023.5 }),
   job("ltim"),
 
   chapter({
