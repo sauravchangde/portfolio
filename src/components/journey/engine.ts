@@ -1,40 +1,12 @@
-// The space journey: a 2D canvas scene plus the overlay panels around it.
-// React renders the static markup (see Journey.tsx); this module animates it.
+// The space journey: a 2D canvas scene plus a few overlay panels.
+// Home shows the ring ship. Skim flies through the jobs in about a minute;
+// Explore lets the visitor fly anywhere with a joystick, past everything else,
+// scattered at random on every visit. React renders the markup (Journey.tsx).
 import emailjs from "@emailjs/browser";
-import { profile, voyage } from "@/content/journey";
-import {
-  buildTimeline,
-  buildWorld,
-  ease,
-  eAt,
-  lerp,
-  pathAt,
-  smooth,
-  type PlanetPos,
-  type Pt,
-  type Seg,
-  type WEvent,
-  type WJob,
-  type WProject,
-} from "./world";
+import { events, jobs, profile, projects } from "@/content/journey";
+import { clamp, ease, lerp, makeSystem, smooth, type PlanetPos, type Pt, type WEvent, type WJob, type WProject } from "./world";
 
 const TAU = Math.PI * 2;
-const KIND: Record<string, string> = {
-  rocky: "Rocky world",
-  gas: "Ringed gas giant",
-  ice: "Ice world",
-  lava: "Lava world",
-  ocean: "Ocean world",
-  desert: "Desert world",
-};
-const CAT = {
-  job: ["Professional · Job", "#ffc46b"],
-  project: ["Project", "#5ee0ff"],
-  building: ["Project · In progress", "#ffb38a"],
-  extra: ["Extracurricular", "#ff9fb8"],
-  edu: ["Education", "#9be3b0"],
-  spirit: ["Spiritual", "#b79cff"],
-} as const;
 const STAR: Record<string, [string, string, string]> = {
   orange: ["#fff1d6", "#ff9a4d", "255,140,60"],
   yellow: ["#fffbe8", "#ffd66b", "255,200,90"],
@@ -45,27 +17,6 @@ const STAR: Record<string, [string, string, string]> = {
 const esc = (s: unknown) =>
   String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
 const extLink = (href: string) => (/^https?:/.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "");
-
-interface State {
-  scene: "leave" | "milky" | "arrive" | "howto" | "world";
-  u: number;
-  seg: Seg;
-  card: string | null;
-  ship: Pt;
-  head: number;
-  thrust: number;
-  cam: Pt;
-  zoom: number;
-  fit: number;
-  pIdx: number;
-  tau: number;
-  local: number;
-  hole: number;
-}
-type Hit =
-  | { type: "planet"; x: number; y: number; r: number; job: WJob; idx: number }
-  | { type: "project"; x: number; y: number; r: number; p: WProject }
-  | { type: "ship" | "pitch"; x: number; y: number; r: number };
 
 export interface JourneyApi {
   destroy: () => void;
@@ -86,87 +37,6 @@ export function mountJourney(root: HTMLElement): JourneyApi {
   const FONT_HEAD = css.getPropertyValue("--font-sora").trim() || "Sora, Inter, sans-serif";
   const FONT_BODY = css.getPropertyValue("--font-inter").trim() || "Inter, system-ui, sans-serif";
 
-  // ================= world & timeline =================
-  const WORLD = buildWorld();
-  const TL = buildTimeline(WORLD);
-  const { segs, T: TOTAL, ticks, stops: STOPS } = TL;
-  const UNCH = WORLD.unch;
-  const ROUTE: Pt[] = [];
-  segs.forEach((s) => {
-    if (s.type === "travel") {
-      const p0 = s.pts!;
-      for (let i = 0; i <= 24; i++) {
-        const p = pathAt(p0, i / 24);
-        ROUTE.push({ x: p.x, y: p.y * 0.5 + (p0[0].y + p0[p0.length - 1].y) * 0.25 });
-      }
-    }
-  });
-  const segAt = (t: number) => {
-    for (const s of segs) if (t < s.t1) return s;
-    return segs[segs.length - 1];
-  };
-
-  function state(t: number): State {
-    t = Math.max(0, Math.min(TOTAL - 0.001, t));
-    const s = segAt(t),
-      u = (t - s.t0) / s.dur;
-    const base = { u, seg: s, ship: { x: 0, y: 0 }, head: 0, thrust: 0, cam: { x: 0, y: 0 }, zoom: 1, fit: 0, pIdx: -1, tau: -1, local: 0, hole: 0 };
-    if (s.type === "scene") return { ...base, scene: s.scene!, card: s.card };
-    if (s.type === "travel") {
-      const e = eAt(s, u),
-        p = pathAt(s.pts!, e),
-        q = pathAt(s.pts!, Math.min(1, e + 0.006)),
-        b = pathAt(s.pts!, Math.max(0, e - 0.006));
-      let card: string | null = null,
-        hole = 0;
-      const cam = { x: p.x, y: p.y };
-      for (const w of s.wins!) {
-        if (e >= w.a && e <= w.b) card = w.card;
-        if (w.pos) {
-          const k = 0.55 * smooth((e - w.a) / 0.06) * smooth((w.b - e) / 0.06);
-          cam.x += (w.pos.x - p.x) * k;
-          cam.y += (w.pos.y - p.y) * k;
-          if (w.pos.hole) hole = Math.max(hole, k / 0.55);
-        }
-      }
-      return {
-        ...base,
-        scene: "world",
-        card,
-        ship: p,
-        head: Math.atan2(q.y - b.y, q.x - b.x),
-        thrust: Math.min(1, Math.sin(Math.PI * u) * 1.4),
-        cam,
-        zoom: 1 - 0.42 * Math.sin(Math.PI * u),
-        hole,
-      };
-    }
-    const env = smooth(u / 0.1) * (s.end ? 1 : smooth((1 - u) / 0.1)),
-      envIn = s.end ? smooth(u / 0.3) : env;
-    const ship = { x: s.at!.x, y: s.at!.y + Math.sin(t * 1.6) * 4 };
-    let pIdx = -1,
-      tau = -1;
-    if (s.job) {
-      const k = (t - s.t0 - s.intro!) / s.pt!;
-      if (k >= 0) {
-        pIdx = Math.min(s.job.planets.length - 1, Math.floor(k));
-        tau = ((t - s.t0 - s.intro!) - pIdx * s.pt!) * (4.4 / s.pt!);
-      }
-    }
-    return {
-      ...base,
-      scene: "world",
-      card: s.card,
-      ship,
-      head: s.head || 0,
-      thrust: 0.06,
-      cam: { x: lerp(ship.x, s.center!.x, envIn), y: lerp(ship.y, s.center!.y, envIn) },
-      fit: envIn,
-      pIdx,
-      tau,
-      local: t - s.t0,
-    };
-  }
 
   // ================= canvas setup =================
   const cv = $<HTMLCanvasElement>("sj-canvas");
@@ -183,7 +53,7 @@ export function mountJourney(root: HTMLElement): JourneyApi {
     cv.width = W * DPR;
     cv.height = H * DPR;
     c.setTransform(DPR, 0, 0, DPR, 0, 0);
-    S = MOB ? Math.min(W / 620, H / 900) : Math.min(W / 1000, H / 760);
+    S = MOB ? Math.min(W / 430, H / 880) : Math.min(W / 1000, H / 760);
   }
   on(window, "resize", resize);
   resize();
@@ -203,41 +73,6 @@ export function mountJourney(root: HTMLElement): JourneyApi {
       tw: rnd() * 6,
     })),
   }));
-  const NEB_COLS = ["90,60,170", "30,90,150", "130,50,120", "70,40,140", "40,80,160", "60,60,120"];
-  const nebulae = Array.from({ length: Math.ceil(WORLD.length / 2600) + 1 }, (_, i) => ({
-    x: 1200 + i * 2600,
-    y: i % 2 ? 450 : -650,
-    r: 900 + (i % 3) * 120,
-    c: NEB_COLS[i % NEB_COLS.length],
-  }));
-
-  function makeGalaxy(cols: string[], arms: number, seedv: number) {
-    const g = document.createElement("canvas");
-    g.width = g.height = 640;
-    const x = g.getContext("2d")!;
-    seed = seedv;
-    const core = x.createRadialGradient(320, 320, 0, 320, 320, 150);
-    core.addColorStop(0, cols[0]);
-    core.addColorStop(0.3, cols[1]);
-    core.addColorStop(1, "rgba(0,0,0,0)");
-    x.fillStyle = core;
-    x.fillRect(0, 0, 640, 640);
-    for (let i = 0; i < 5200; i++) {
-      const arm = i % arms,
-        r = Math.pow(rnd(), 0.6) * 290,
-        a = (arm * TAU) / arms + r * 0.022 + (rnd() - 0.5) * (0.9 - r / 400);
-      const px = 320 + Math.cos(a) * r + (rnd() - 0.5) * 14,
-        py = 320 + Math.sin(a) * r * 0.92 + (rnd() - 0.5) * 14;
-      x.globalAlpha = 0.25 + rnd() * 0.6;
-      x.fillStyle = rnd() < 0.2 ? cols[2] : rnd() < 0.5 ? "#ffffff" : cols[3];
-      const sz = rnd() < 0.05 ? 2 : 1;
-      x.fillRect(px, py, sz, sz);
-    }
-    x.globalAlpha = 1;
-    return g;
-  }
-  const MILKY = makeGalaxy(["rgba(255,240,210,.95)", "rgba(255,190,120,.35)", "#ffd9a8", "#bcd4ff"], 2, 5);
-  const NEWGAL = makeGalaxy(["rgba(240,230,255,.95)", "rgba(170,120,255,.35)", "#d6b8ff", "#9ff0ff"], 3, 9);
 
   const view = { x: 0, y: 0, z: 1, ox: 0, oy: 0 };
   const toS = (x: number, y: number): [number, number] => [(x - view.x) * view.z + view.ox, (y - view.y) * view.z + view.oy];
@@ -291,50 +126,6 @@ export function mountJourney(root: HTMLElement): JourneyApi {
       }
     }
     c.globalAlpha = 1;
-  }
-  function drawBG(t: number) {
-    c.fillStyle = "#03040a";
-    c.fillRect(0, 0, W, H);
-    const gx = (-4000 - view.x) * view.z * 0.12 + view.ox,
-      gy = (2600 - view.y) * view.z * 0.12 + view.oy;
-    glow(gx, gy, Math.max(W, H) * 0.9, [
-      [0, "rgba(200,170,255,.20)"],
-      [0.4, "rgba(120,90,200,.08)"],
-      [1, "rgba(0,0,0,0)"],
-    ]);
-    for (const n of nebulae) {
-      const sx = (n.x - view.x) * view.z * 0.45 + view.ox,
-        sy = (n.y - view.y) * view.z * 0.45 + view.oy,
-        r = n.r * view.z * 0.8;
-      if (!vis(sx, sy, r)) continue;
-      glow(sx, sy, r, [
-        [0, `rgba(${n.c},.15)`],
-        [1, `rgba(${n.c},0)`],
-      ]);
-    }
-    stars(t, view.x * view.z, view.y * view.z, 0);
-  }
-  function drawArm() {
-    c.save();
-    c.lineCap = "round";
-    c.lineJoin = "round";
-    (
-      [
-        [420, "rgba(150,120,230,.03)"],
-        [200, "rgba(190,170,255,.03)"],
-      ] as [number, string][]
-    ).forEach(([wd, col]) => {
-      c.strokeStyle = col;
-      c.lineWidth = wd * view.z;
-      c.beginPath();
-      ROUTE.forEach((p, i) => {
-        const [x, y] = toS(p.x, p.y);
-        if (i) c.lineTo(x, y);
-        else c.moveTo(x, y);
-      });
-      c.stroke();
-    });
-    c.restore();
   }
 
   // ================= planets & stars =================
@@ -449,92 +240,14 @@ export function mountJourney(root: HTMLElement): JourneyApi {
     if (kind === "gas") ringPart(x, y, r, true);
   }
 
-  let hits: Hit[] = [];
-  let manual: { job: WJob; idx: number; start: number; was: boolean } | null = null;
 
-  function drawJob(j: WJob, t: number, st: State) {
-    const [sx, sy] = toS(j.x, j.y),
-      z = view.z,
-      reach = (j.R + 120) * z;
-    if (!vis(sx, sy, reach)) {
-      j.pos = undefined;
-      return;
-    }
-    const active = st.seg.job === j,
-      loc = active ? st.local : 99;
-    const draw = Math.min(1, loc / 1.6),
-      flare = 1 + Math.max(0, 1 - loc / 1.3) * 1.6;
-    for (const p of j.planets) {
-      c.strokeStyle = "rgba(255,220,170,.12)";
-      c.lineWidth = 1;
-      c.beginPath();
-      c.ellipse(sx, sy, p.r * z, p.r * 0.44 * z, 0, 0, TAU);
-      c.stroke();
-      if (active && draw < 1) {
-        c.strokeStyle = "rgba(255,230,190,.7)";
-        c.lineWidth = 2;
-        c.beginPath();
-        c.ellipse(sx, sy, p.r * z, p.r * 0.44 * z, 0, -Math.PI / 2, -Math.PI / 2 + draw * TAU);
-        c.stroke();
-      }
-    }
-    const pos: PlanetPos[] = j.planets.map((p, i) => {
-      const a = p.ph + t * p.sp;
-      return { p, i, x: sx + Math.cos(a) * p.r * z, y: sy + Math.sin(a) * p.r * 0.44 * z, back: Math.sin(a) < 0 };
-    });
-    j.pos = pos;
-    const drawP = (o: PlanetPos) => {
-      const r = Math.max(4, o.p.size * z * 1.25),
-        lit = (active && o.i === st.pIdx) || (!!manual && manual.job === j && manual.idx === o.i),
-        done = active && o.i < st.pIdx;
-      const pop = active ? smooth((loc - 0.5 - o.i * 0.18) / 0.5) : 1;
-      if (pop <= 0) return;
-      c.globalAlpha = pop;
-      if (lit)
-        glow(o.x, o.y, r * 3.6, [
-          [0, "rgba(255,196,107,.4)"],
-          [1, "rgba(255,196,107,0)"],
-        ]);
-      planet(o.x, o.y, r, o.p.kind, sx, sy, t);
-      o.p.moons.forEach((m, k) => {
-        const R = r * (1.8 + k * 0.5),
-          a = t * (0.8 - k * 0.15) + k * 2.1 + o.i;
-        const mx = o.x + Math.cos(a) * R,
-          my = o.y + Math.sin(a) * R * 0.45;
-        c.strokeStyle = "rgba(255,255,255,.07)";
-        c.lineWidth = 1;
-        c.beginPath();
-        c.ellipse(o.x, o.y, R, R * 0.45, 0, 0, TAU);
-        c.stroke();
-        c.fillStyle = "#d8dce6";
-        c.beginPath();
-        c.arc(mx, my, Math.max(1.8, r * 0.17), 0, TAU);
-        c.fill();
-        if (z * S > 0.45 || lit) small(mx, my - 9, m, "#9ff0ff", 11);
-      });
-      if (lit) {
-        c.strokeStyle = "#ffc46b";
-        c.lineWidth = 2;
-        c.beginPath();
-        c.arc(o.x, o.y, r + 6, 0, TAU);
-        c.stroke();
-      } else if (done) {
-        c.strokeStyle = "rgba(255,196,107,.45)";
-        c.lineWidth = 1;
-        c.beginPath();
-        c.arc(o.x, o.y, r + 4, 0, TAU);
-        c.stroke();
-      }
-      c.globalAlpha = 1;
-      hits.push({ type: "planet", x: o.x, y: o.y, r: Math.max(22, r + 8), job: j, idx: o.i });
-    };
-    pos.filter((o) => o.back).forEach(drawP);
-    drawStar(sx, sy, j.sr * z * 1.2, j.star, flare);
-    pos.filter((o) => !o.back).forEach(drawP);
-    const yy = j.period.replace(/[A-Z][a-z]{2} /g, "").split(" – "),
-      years = yy[0] === yy[1] ? yy[0] : yy.join(" – ");
-    label(sx, sy - j.R * 0.44 * z - 30, j.company, "Job · " + years, "#ffd89a");
-  }
+  type Hit =
+    | { type: "planet"; x: number; y: number; r: number; job: WJob; idx: number }
+    | { type: "project"; x: number; y: number; r: number; p: WProject }
+    | { type: "obj"; x: number; y: number; r: number; o: Obj }
+    | { type: "ship" | "pitch"; x: number; y: number; r: number };
+  let hits: Hit[] = [];
+  let egg: { start: number; was: boolean } | null = null;
 
   function hexPath(x: number, y: number, r: number, ry: number, rot: number) {
     c.beginPath();
@@ -638,7 +351,7 @@ export function mountJourney(root: HTMLElement): JourneyApi {
     hits.push({ type: "project", x: sx, y: sy, r: Math.max(40, 110 * z), p: P });
   }
 
-  // ================= events =================
+
   function drawEvent(e: WEvent, t: number) {
     const [sx, sy] = toS(e.x, e.y),
       z = view.z;
@@ -905,30 +618,6 @@ export function mountJourney(root: HTMLElement): JourneyApi {
         break;
       }
     }
-  }
-  function drawUncharted(t: number) {
-    const [sx, sy] = toS(UNCH.x, UNCH.y),
-      z = view.z;
-    if (!vis(sx, sy, 400 * z)) return;
-    const pul = 0.75 + 0.25 * Math.sin(t * 2);
-    glow(sx, sy, 110 * z * pul, [
-      [0, "rgba(220,235,255,.5)"],
-      [1, "rgba(220,235,255,0)"],
-    ]);
-    c.fillStyle = "#fff";
-    c.beginPath();
-    c.arc(sx, sy, 8 * z, 0, TAU);
-    c.fill();
-    c.setLineDash([3, 9]);
-    c.strokeStyle = "rgba(255,255,255,.28)";
-    c.lineWidth = 1;
-    [90, 140, 190, 240].forEach((r) => {
-      c.beginPath();
-      c.ellipse(sx, sy, r * z, r * 0.44 * z, 0, 0, TAU);
-      c.stroke();
-    });
-    c.setLineDash([]);
-    label(sx, sy - 130 * z, "Next system", "Yet to be explored", "#ffffff");
   }
 
   // ================= Halo II, the ring ship (simple 3D) =================
@@ -1205,523 +894,10 @@ export function mountJourney(root: HTMLElement): JourneyApi {
     return true;
   }
 
-  // ================= Earth and the opening =================
-  const INDIA = [[-0.05, -0.45], [0.12, -0.38], [0.18, -0.26], [0.38, -0.22], [0.46, -0.12], [0.33, -0.08], [0.28, 0], [0.21, 0.05], [0.12, 0.18], [0.03, 0.42], [-0.05, 0.25], [-0.12, 0.05], [-0.26, -0.02], [-0.19, -0.15], [-0.21, -0.3]];
-  const ASIA = [[-0.4, -1], [1, -1], [1, -0.4], [0.75, -0.3], [0.48, -0.16], [0.38, -0.24], [0.18, -0.28], [-0.05, -0.47], [-0.25, -0.32], [-0.32, -0.38], [-0.55, -0.3]];
-  const ARABIA = [[-0.85, -0.3], [-0.5, -0.24], [-0.4, 0.02], [-0.56, 0.14], [-0.75, 0.02], [-1, -0.1]];
-  const SEA = [[0.55, 0.02], [0.75, -0.05], [0.85, 0.2], [0.7, 0.35], [0.6, 0.18]];
-  function drawEarth(x: number, y: number, r: number, t: number) {
-    glow(x, y, r * 1.35, [
-      [0.7, "rgba(90,170,255,.35)"],
-      [1, "rgba(90,170,255,0)"],
-    ]);
-    const g = c.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
-    g.addColorStop(0, "#4a9be8");
-    g.addColorStop(0.7, "#1d4f9a");
-    g.addColorStop(1, "#0b2550");
-    c.fillStyle = g;
-    c.beginPath();
-    c.arc(x, y, r, 0, TAU);
-    c.fill();
-    c.save();
-    c.beginPath();
-    c.arc(x, y, r, 0, TAU);
-    c.clip();
-    const land = (pts: number[][], col: string) => {
-      c.fillStyle = col;
-      c.beginPath();
-      pts.forEach(([a, b], i) => (i ? c.lineTo(x + a * r, y + b * r) : c.moveTo(x + a * r, y + b * r)));
-      c.closePath();
-      c.fill();
-    };
-    land(ASIA, "#557a45");
-    land(ARABIA, "#c8a56a");
-    land(SEA, "#5f8a48");
-    land(INDIA, "#7ea155");
-    c.fillStyle = "#eef3f8";
-    c.beginPath();
-    c.moveTo(x - 0.3 * r, y - 0.36 * r);
-    c.lineTo(x + 0.4 * r, y - 0.24 * r);
-    c.lineTo(x + 0.35 * r, y - 0.3 * r);
-    c.lineTo(x - 0.2 * r, y - 0.42 * r);
-    c.closePath();
-    c.globalAlpha = 0.6;
-    c.fill();
-    c.globalAlpha = 1;
-    c.fillStyle = "#7ea155";
-    c.beginPath();
-    c.ellipse(x + 0.09 * r, y + 0.5 * r, 0.035 * r, 0.055 * r, 0, 0, TAU);
-    c.fill();
-    for (let k = 0; k < 7; k++) {
-      const cx2 = x + ((((k * 0.37 + t * 0.006) % 1.4) - 0.7) * r * 1.6),
-        cy2 = y + (((k * 0.29) % 1) - 0.5) * r * 1.5;
-      c.fillStyle = "rgba(255,255,255,.35)";
-      c.beginPath();
-      c.ellipse(cx2, cy2, r * 0.22, r * 0.05, -0.2, 0, TAU);
-      c.fill();
-    }
-    const sh = c.createLinearGradient(x - r, y - r * 0.4, x + r, y + r * 0.4);
-    sh.addColorStop(0, "rgba(0,0,10,0)");
-    sh.addColorStop(0.62, "rgba(0,0,10,.05)");
-    sh.addColorStop(1, "rgba(0,0,12,.82)");
-    c.fillStyle = sh;
-    c.fillRect(x - r, y - r, 2 * r, 2 * r);
-    c.restore();
-    c.strokeStyle = "rgba(150,210,255,.5)";
-    c.lineWidth = 2;
-    c.beginPath();
-    c.arc(x, y, r, Math.PI * 0.7, Math.PI * 1.75);
-    c.stroke();
-  }
-  let homeA0 = 0;
-  function drawHome(t: number, depart: number) {
-    c.fillStyle = "#03040a";
-    c.fillRect(0, 0, W, H);
-    stars(t, t * 4, 0, depart * 4);
-    glow(W * 0.1, H * 0.15, Math.max(W, H) * 0.5, [
-      [0, "rgba(255,230,190,.12)"],
-      [1, "rgba(0,0,0,0)"],
-    ]);
-    const ex = MOB ? W * 0.46 : W * 0.29,
-      ey = MOB ? H * 0.3 : H * 0.52,
-      R0 = MOB ? Math.min(W * 0.3, H * 0.17) : Math.min(W * 0.2, H * 0.3);
-    const er = R0 * (1 - 0.78 * ease(Math.min(1, depart * 1.1)));
-    const a = homeA0 + (depart ? 0 : t * 0.32),
-      ox = Math.min(er * 1.5, MOB ? W * 0.4 : W * 0.24),
-      oy = er * 0.42;
-    let sx = ex + Math.cos(a) * ox,
-      sy = ey + Math.sin(a) * oy - er * 0.12;
-    const size = Math.max(22, R0 * 0.3) * (1 - 0.35 * depart);
-    if (depart > 0) {
-      const u = ease(depart);
-      sx = lerp(sx, W * (MOB ? 0.7 : 0.82), u);
-      sy = lerp(sy, H * (MOB ? 0.18 : 0.3), u);
-    }
-    const behind = depart === 0 && Math.sin(a) < 0;
-    const head = depart > 0 ? -0.5 : a + Math.PI / 2;
-    if (behind) drawHalo(sx, sy, size * 0.85, head, t, 0.05, false);
-    drawEarth(ex, ey, er, t);
-    if (!behind) drawHalo(sx, sy, size, head, t, depart > 0 ? 1 : 0.05, false);
-    if (depart === 0) small(sx, sy + size * 1.3 + 8, "Tap the ship", "#ffc46b", 12);
-    if (depart < 0.6) {
-      c.globalAlpha = 1 - depart / 0.6;
-      small(ex, ey + er + (MOB ? 18 : 26), "Earth · Milky Way galaxy", "#bcd8ff", MOB ? 12 : 14);
-      c.globalAlpha = 1;
-    }
-  }
-  function drawMilky(t: number, u: number) {
-    c.fillStyle = "#03040a";
-    c.fillRect(0, 0, W, H);
-    stars(t, u * 900, 0, 1.5);
-    const k = (lerp(1.5, 0.12, ease(u)) * Math.min(W, H)) / 640;
-    c.save();
-    c.translate(W * 0.42, H * 0.5);
-    c.rotate(-0.5 + t * 0.03);
-    c.scale(k, k * 0.55);
-    c.globalAlpha = 1 - smooth((u - 0.75) / 0.25) * 0.6;
-    c.drawImage(MILKY, -320, -320);
-    c.restore();
-    c.globalAlpha = 1;
-    const a = -0.5 + t * 0.03,
-      ex = W * 0.42 + (Math.cos(a) * 150 - Math.sin(a) * 60 * 0.55) * k,
-      ey = H * 0.5 + (Math.sin(a) * 150 + Math.cos(a) * 60 * 0.55) * k;
-    c.fillStyle = "#5ab0ff";
-    c.beginPath();
-    c.arc(ex, ey, 4, 0, TAU);
-    c.fill();
-    c.strokeStyle = "rgba(90,176,255,.8)";
-    c.lineWidth = 1.5;
-    c.beginPath();
-    c.arc(ex, ey, 9 + 3 * Math.sin(t * 4), 0, TAU);
-    c.stroke();
-    small(ex, ey - 18, "Earth is here", "#9fd0ff", 12);
-    small(W * 0.42, Math.min(H - 40, H * 0.5 + Math.min(W, H) * 0.3 * lerp(1.5, 0.12, ease(u)) + 24), "The Milky Way · our home galaxy", "#cfe4ff", 14);
-    drawHalo(W * (MOB ? 0.62 : 0.72), H * (MOB ? 0.3 : 0.42), Math.max(22, Math.min(W, H) * 0.07), -0.35, t, 1, false);
-  }
-  function drawArrive(t: number, u: number) {
-    c.fillStyle = "#03040a";
-    c.fillRect(0, 0, W, H);
-    stars(t, u * 1400, 0, 2);
-    const k = (lerp(0.06, 3.2, u * u) * Math.min(W, H)) / 640;
-    c.save();
-    c.translate(W * 0.5, H * 0.5);
-    c.rotate(0.3 + t * 0.04);
-    c.scale(k, k * 0.6);
-    c.drawImage(NEWGAL, -320, -320);
-    c.restore();
-    const gr = (Math.min(W, H) * 0.32 * lerp(0.06, 3.2, u * u)) / 1.2;
-    small(W * 0.5, MOB ? Math.min(H * 0.78, H * 0.5 + gr + 24) : H * 0.5 - gr - 24, "Andromeda galaxy", "#e0d0ff", 16);
-    drawHalo(W * 0.5, H * (MOB ? 0.32 : 0.5), Math.max(22, Math.min(W, H) * 0.07) * (1 - 0.3 * u), -0.1, t, 1, false);
-    if (u > 0.78) {
-      c.fillStyle = `rgba(3,4,10,${smooth((u - 0.78) / 0.22)})`;
-      c.fillRect(0, 0, W, H);
-    }
-  }
 
-  // ================= cards =================
-  const card = $("sj-card");
-  let visitors: number | null = null;
-  const visitorsText = (n: number) => `🚀 ${n.toLocaleString("en-US")} explorer${n === 1 ? " has" : "s have"} visited this galaxy`;
-  function applyVisitors() {
-    root.querySelectorAll<HTMLElement>("[data-visitors]").forEach((el) => {
-      el.hidden = visitors == null;
-      if (visitors != null) el.textContent = visitorsText(visitors);
-    });
-  }
-  const chip = (k: keyof typeof CAT) => `<p class="cat" style="color:${CAT[k][1]}"><i style="background:${CAT[k][1]}"></i>${CAT[k][0]}</p>`;
-  const linksHtml = (links?: { label: string; href: string }[]) =>
-    links?.length ? `<div class="links">${links.map((l) => `<a href="${esc(l.href)}"${extLink(l.href)}>${esc(l.label)}</a>`).join("")}</div>` : "";
-  const CARDS: Record<string, string> = {
-    leave: `<p class="kick k-n">Step 1 of 3 · Leaving Earth</p><h2>Leaving home</h2><p class="role">Earth, with India in view, is in our home galaxy, the Milky Way.</p>`,
-    milky: `<p class="kick k-n">Step 2 of 3 · Leaving the Milky Way</p><h2>Goodbye, Milky Way</h2><p class="role">Earth stays behind in the Milky Way. The ship crosses to another galaxy, Andromeda, where the whole journey happens.</p>`,
-    arrive: `<p class="kick k-n">Step 3 of 3 · Entering Andromeda</p><h2>Welcome to Andromeda</h2><p class="role">Every system on this spiral arm is a chapter of the career, in time order. Earth is far behind, back in the Milky Way.</p>`,
-    end: `<p class="kick">Next destination</p><h2>Yet to be explored</h2><p class="role">Empty orbits, waiting for their first planet. ${esc(profile.openTo)}</p>
-     <p class="visitors" data-visitors hidden></p>
-     <div class="row2"><button class="btn" data-act="home" type="button">Return to Earth</button>${
-       profile.resumeUrl ? `<a class="btn alt" href="${esc(profile.resumeUrl)}" download>Download crew log (resume)</a>` : ""
-     }</div>
-     <form class="sig" id="sj-sig"><label for="sj-sn">Callsign (your name)</label><input id="sj-sn" name="from_name" required autocomplete="name"><label for="sj-se">Return frequency (email)</label><input id="sj-se" name="from_email" type="email" required autocomplete="email"><label for="sj-sm">Transmission</label><textarea id="sj-sm" name="message" required></textarea><button class="btn" type="submit">Send a signal</button><p class="status" id="sj-sigStatus" aria-live="polite"></p></form>${linksHtml(profile.links)}`,
-  };
-  TL.chapterCards.forEach(({ key, chapter }) => {
-    CARDS[key] = `<p class="kick k-n">${esc(chapter.intro!.kick)}</p><h2>${esc(chapter.intro!.title)}</h2><p class="role">${esc(chapter.intro!.text)}</p>`;
-  });
-  WORLD.jobs.forEach((j) => {
-    CARDS["job-" + j.id] = `${chip("job")}<p class="kick">${esc(j.period)}</p><h2>${esc(j.company)}</h2><p class="role">${esc(j.role)} · ${esc(j.place)}</p><ol>${j.planets
-      .map(
-        (p, k) =>
-          `<li><b><span class="n">Planet ${k + 1} of ${j.planets.length} · </span>${esc(p.t)}</b><p class="d">${esc(p.d)}</p><div class="m"><span class="pk">${KIND[p.kind]}</span>${p.moons
-            .map((m) => `<span>${esc(m)}</span>`)
-            .join("")}</div></li>`,
-      )
-      .join("")}</ol><p class="note">Tap any planet to send a shuttle.</p>`;
-  });
-  WORLD.events.forEach((e) => {
-    CARDS["ev-" + e.id] = `${chip(e.category)}<p class="kick" style="color:var(--dim)">${esc(e.tag)}</p><h2>${esc(e.title)}</h2><p class="role">${esc(e.org)}</p><p class="txt">${esc(e.text)}</p>${
-      e.kind === "hole" ? `<p class="quote" data-quote>${esc(`"${profile.quote.text}"`)}<small>${esc(profile.quote.by)}</small></p>` : ""
-    }`;
-  });
-  WORLD.projects.forEach((p) => {
-    const building = p.status === "in-progress";
-    CARDS["proj-" + p.id] = `${chip(building ? "building" : "project")}<p class="kick" style="color:var(--dim)">${building ? "Protostar · still forming" : "Cyan system"}${
-      p.when ? " · " + esc(p.when) : ""
-    }</p><h2>${esc(p.name)}</h2><p class="role">${esc(p.subtitle)}</p><ul class="pts">${p.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${linksHtml(p.links)}<p class="note">${
-      building
-        ? "This project is still being built. It becomes a full system when it ships."
-        : "Projects are engineered systems: built core, hexagonal orbits, stations. Tap a project system to read it again."
-    }</p>`;
-  });
-  let curCard: string | null = null,
-    curP = -2;
-  function setCard(key: string | null, pIdx?: number) {
-    if (key !== curCard) {
-      curCard = key;
-      curP = -2;
-      if (!key) {
-        card.classList.add("hide");
-        return;
-      }
-      card.innerHTML = CARDS[key] ?? "";
-      card.classList.remove("hide");
-      card.scrollTop = 0;
-      applyVisitors();
-      const q = card.querySelector("[data-quote]");
-      if (q) setTimeout(() => q.classList.add("in"), 900);
-    }
-    if (pIdx !== undefined && pIdx !== curP) {
-      curP = pIdx;
-      card.querySelectorAll("li").forEach((li, i) => {
-        li.className = i === pIdx ? "on" : i < pIdx ? "done" : "";
-      });
-      const onEl = card.querySelector<HTMLElement>("li.on");
-      if (onEl && card.scrollHeight > card.clientHeight) card.scrollTop = Math.max(0, onEl.offsetTop - card.clientHeight + onEl.offsetHeight + 16);
-    }
-  }
-  let signalAt = -1;
-  on(card, "submit", async (e) => {
-    e.preventDefault();
-    const form = e.target as HTMLFormElement;
-    const st = card.querySelector<HTMLElement>("#sj-sigStatus")!;
-    const fd = new FormData(form);
-    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID,
-      templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID,
-      publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-    st.textContent = "Transmitting…";
-    signalAt = performance.now();
-    try {
-      if (!serviceId || !templateId || !publicKey) throw new Error("EmailJS is not configured");
-      await emailjs.send(
-        serviceId,
-        templateId,
-        { from_name: String(fd.get("from_name") ?? ""), from_email: String(fd.get("from_email") ?? ""), message: String(fd.get("message") ?? "") },
-        { publicKey },
-      );
-      st.textContent = "Signal received. Saurav will reply to your return frequency.";
-      form.reset();
-    } catch (err) {
-      console.error("Signal failed", err);
-      st.textContent = "The signal didn't get through. Please try again, or reach out on LinkedIn.";
-    }
-  });
-  on(card, "click", (e) => {
-    const t = e.target as HTMLElement;
-    if (t.closest("[data-act=home]")) startWormhole();
-  });
-
-  // ================= app state =================
-  let lastEra = -1,
-    mode: "home" | "auto" | "scroll" | "worm" = "home",
-    t = 0,
-    playing = false,
-    target: number | null = null,
-    rate = 1;
-  let overrideCard: string | null = null,
-    egg: { start: number; was: boolean } | null = null,
-    worm: { start: number; from: typeof shipInfo } | null = null,
-    lastStCard: string | null = null;
-  const intro = $("sj-intro"),
-    bar = $("sj-bar"),
-    playBtn = $("sj-play"),
-    ico = $("sj-ico"),
-    modeBtn = $("sj-mode"),
-    fill = $("sj-fill"),
-    track = $("sj-track"),
-    chapName = $("sj-chapName"),
-    scrollHint = $("sj-scrollhint"),
-    howto = $("sj-howto"),
-    pilot = $("sj-pilot"),
-    sum = $("sj-sum"),
-    sumClose = $("sj-sumClose"),
-    homeTop = $("sj-homeTop"),
-    legend = $("sj-legend"),
-    erasEl = $("sj-eras"),
-    hereEl = $("sj-here"),
-    cc = $("sj-chapterCard");
-
-  function setPlay(p: boolean) {
-    playing = p;
-    ico.innerHTML = p
-      ? '<rect x="3" y="2" width="4" height="14" fill="currentColor"/><rect x="11" y="2" width="4" height="14" fill="currentColor"/>'
-      : '<path d="M4 2l12 7-12 7z" fill="currentColor"/>';
-    playBtn.setAttribute("aria-label", p ? "Pause" : "Play");
-  }
-  function setMode(m: typeof mode) {
-    mode = m;
-    intro.classList.toggle("off", m !== "home");
-    bar.classList.toggle("off", m === "home" || m === "worm");
-    playBtn.classList.toggle("off", m !== "auto");
-    modeBtn.textContent = m === "auto" ? "Manual" : "Autopilot";
-    scrollHint.textContent = m === "scroll" ? (MOB ? "Swipe up for the next stop" : "Scroll or press → for the next stop") : "";
-    setPlay(m === "auto");
-    if (m === "home") {
-      t = 0;
-      target = null;
-      setCard(null);
-    }
-    if (m === "home" || m === "worm") {
-      howto.classList.remove("on");
-      lastEra = -1;
-    }
-  }
-  $("sj-goAuto").onclick = () => {
-    homeA0 = (performance.now() / 1000) * 0.32;
-    setMode("auto");
-  };
-  $("sj-goScroll").onclick = () => {
-    homeA0 = (performance.now() / 1000) * 0.32;
-    setMode("scroll");
-    goStop(1);
-  };
-  playBtn.onclick = () => {
-    if (t >= TOTAL - 0.05) t = segs[segs.length - 1].t0;
-    setPlay(!playing);
-  };
-  modeBtn.onclick = () => setMode(mode === "auto" ? "scroll" : "auto");
-  on(track, "click", (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>(".tick");
-    if (b) {
-      t = ticks[+b.dataset.i!].t + 0.01;
-      target = null;
-      manual = null;
-      overrideCard = null;
-      return;
-    }
-    const r = track.getBoundingClientRect();
-    t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * TOTAL;
-    target = null;
-  });
-  on(track, "keydown", (e) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      e.preventDefault();
-      e.stopPropagation();
-      t = Math.max(0, Math.min(TOTAL - 0.01, t + (e.key === "ArrowRight" ? 5 : -5)));
-      target = null;
-    }
-  });
-  function goStop(dir: number) {
-    if (mode !== "scroll") return;
-    const cur = target ?? t;
-    if (dir > 0) target = STOPS.find((s) => s > cur + 0.05) ?? TOTAL - 0.01;
-    else {
-      let p = 0;
-      STOPS.forEach((s) => {
-        if (s < cur - 0.3) p = s;
-      });
-      target = p;
-    }
-    rate = Math.max(1, Math.abs(target - t) / 3.2);
-  }
-  let wheelAcc = 0,
-    wheelT = 0;
-  on(
-    window,
-    "wheel",
-    (e) => {
-      if (sum.classList.contains("open") || (e.target as HTMLElement).closest?.("#sj-card")) return;
-      if (mode !== "scroll") return;
-      wheelAcc += e.deltaY;
-      const now = performance.now();
-      if (Math.abs(wheelAcc) > 40 && now - wheelT > 650) {
-        goStop(Math.sign(wheelAcc));
-        wheelAcc = 0;
-        wheelT = now;
-      }
-    },
-    { passive: true },
-  );
-  let ty0: number | null = null;
-  on(cv, "touchstart", (e) => (ty0 = e.touches[0].clientY), { passive: true });
-  on(
-    cv,
-    "touchend",
-    (e) => {
-      if (ty0 == null) return;
-      const dy = ty0 - e.changedTouches[0].clientY;
-      if (Math.abs(dy) > 40 && mode === "scroll") goStop(Math.sign(dy));
-      ty0 = null;
-    },
-    { passive: true },
-  );
-  on(window, "keydown", (e) => {
-    const el = e.target as HTMLElement;
-    if (el.closest?.("input,textarea")) return;
-    if (e.key === "Escape") {
-      closePilot();
-      closeSum();
-      legend.classList.remove("open");
-    }
-    if (sum.classList.contains("open")) return;
-    if (mode === "scroll" && ["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) {
-      e.preventDefault();
-      goStop(1);
-    }
-    if (mode === "scroll" && ["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) {
-      e.preventDefault();
-      goStop(-1);
-    }
-    if (mode === "auto" && e.key === " " && !el.closest?.("button,a")) {
-      e.preventDefault();
-      playBtn.click();
-    }
-  });
-
-  // pilot card
-  let pilotWas = false;
-  function openPilot() {
-    if (pilot.classList.contains("open")) return;
-    pilotWas = playing;
-    setPlay(false);
-    pilot.classList.add("open");
-    placePilot();
-  }
-  function closePilot() {
-    if (!pilot.classList.contains("open")) return;
-    pilot.classList.remove("open");
-    if (pilotWas && mode === "auto") setPlay(true);
-  }
-  function placePilot() {
-    const w = pilot.offsetWidth || 320,
-      h = pilot.offsetHeight || 260;
-    let x = mode === "home" && !MOB ? shipInfo.x - shipInfo.r - 8 - w : shipInfo.x + shipInfo.r + 8;
-    let y = shipInfo.y - h / 2;
-    if (x + w > W - 12 || (mode === "home" && !MOB && x > W - 460)) x = shipInfo.x - shipInfo.r - 8 - w;
-    x = Math.max(12, Math.min(W - w - 12, x));
-    y = Math.max(60, Math.min(H - h - 20, y));
-    pilot.style.left = x + "px";
-    pilot.style.top = y + "px";
-  }
-  $("sj-pilotX").onclick = closePilot;
-  pilot.querySelectorAll<HTMLElement>("[role=tab]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        pilot.querySelectorAll("[role=tab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
-        pilot.querySelectorAll<HTMLElement>("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== b.dataset.tab));
-        placePilot();
-      }),
-  );
-
-  // summary
-  let sumWas = false;
-  function openSum() {
-    sumWas = playing;
-    setPlay(false);
-    sum.classList.add("open");
-    sumClose.hidden = false;
-    sumClose.focus();
-  }
-  function closeSum() {
-    if (!sum.classList.contains("open")) return;
-    sum.classList.remove("open");
-    sumClose.hidden = true;
-    if (sumWas && mode === "auto") setPlay(true);
-  }
-  $("sj-skim").onclick = openSum;
-  $("sj-goSum").onclick = openSum;
-  sumClose.onclick = closeSum;
-  homeTop.onclick = () => startWormhole();
-  $("sj-legendBtn").onclick = () => legend.classList.toggle("open");
-  $("sj-legendX").onclick = () => legend.classList.remove("open");
-
-  // canvas taps
-  on(cv, "click", (e) => {
-    if (mode === "worm") return;
-    const x = e.clientX,
-      y = e.clientY;
-    const d = (h: Hit) => Math.hypot(x - h.x, y - h.y) < h.r;
-    let hit: Hit | undefined;
-    for (const ty of ["pitch", "ship", "planet", "project"]) {
-      hit = hits.find((h) => h.type === ty && d(h));
-      if (hit) break;
-    }
-    if (!hit) {
-      closePilot();
-      overrideCard = null;
-      return;
-    }
-    if (hit.type === "pitch") {
-      closePilot();
-      startEgg();
-    } else if (hit.type === "ship") openPilot();
-    else if (hit.type === "planet") {
-      manual = { job: hit.job, idx: hit.idx, start: performance.now(), was: playing };
-      setPlay(false);
-      overrideCard = null;
-    } else if (hit.type === "project") {
-      overrideCard = "proj-" + hit.p.id;
-      if (mode === "auto") {
-        pilotWas = playing;
-        setPlay(false);
-      }
-    }
-  });
-  on(cv, "mousemove", (e) => {
-    const h = hits.find((h) => Math.hypot(e.clientX - h.x, e.clientY - h.y) < h.r);
-    cv.style.cursor = h ? "pointer" : "default";
-  });
-
-  // soccer easter egg: one ring module is a pitch
   function startEgg() {
-    egg = { start: performance.now(), was: playing };
-    setPlay(false);
+    egg = { start: performance.now(), was: false };
+    closeSheet();
   }
   function drawEgg(now: number) {
     if (!egg) return;
@@ -1797,356 +973,727 @@ export function mountJourney(root: HTMLElement): JourneyApi {
       c.globalAlpha = 1;
     }
     if (k > 5) {
-      if (egg.was && mode === "auto") setPlay(true);
+      if (egg.was && mode === "skim") setPause(false);
       egg = null;
     }
   }
 
-  // wormhole home: the only wormhole in the journey
-  const FLASH: [string, string][] = [];
-  [...voyage].reverse().forEach((v) => {
-    if (v.type === "job") {
-      const j = WORLD.jobs.find((x) => x.id === v.id)!;
-      FLASH.push([j.short, STAR[j.star][2]]);
-    } else if (v.type === "event") {
-      const e = WORLD.events.find((x) => x.id === v.id)!;
-      if (e.flash) FLASH.push([e.flash, e.kind === "supernova" ? "255,160,200" : "200,200,255"]);
-    }
-  });
-  FLASH.push(["Milky Way", "255,230,200"]);
-  function startWormhole() {
-    homeTop.hidden = true;
-    root.classList.remove("atEnd");
-    worm = { start: performance.now(), from: { ...shipInfo } };
-    setMode("worm");
-    setCard(null);
-    closePilot();
+  // ================= backdrop =================
+  function drawBG(t: number) {
+    c.fillStyle = "#03040a";
+    c.fillRect(0, 0, W, H);
+    glow(W * 0.8, H * 0.15, Math.max(W, H) * 0.7, [
+      [0, "rgba(120,90,200,.10)"],
+      [1, "rgba(0,0,0,0)"],
+    ]);
+    glow(W * 0.1, H * 0.75, Math.max(W, H) * 0.6, [
+      [0, "rgba(40,90,160,.09)"],
+      [1, "rgba(0,0,0,0)"],
+    ]);
+    stars(t, view.x * view.z, view.y * view.z, 0);
   }
-  function drawWorm(now: number, tt: number) {
-    if (!worm) return;
-    const k = (now - worm.start) / 1000;
-    if (k < 2.6) {
-      renderWorld(state(TOTAL - 0.01), tt, true);
-      const sp = { x: worm.from.x + worm.from.r * 2.6, y: worm.from.y - worm.from.r * 0.4 };
-      if (sp.x > W - 40) sp.x = worm.from.x - worm.from.r * 2.6;
-      const grow = k < 1.6 ? smooth(k / 1.6) : 1,
-        big = k > 1.6 ? Math.pow((k - 1.6) / 1, 2) * Math.max(W, H) * 1.2 : 0,
-        r = Math.max(10, worm.from.r * 1.6 * grow) + big;
-      glow(sp.x, sp.y, r * 1.5, [
-        [0.6, "rgba(200,220,255,.35)"],
-        [1, "rgba(200,220,255,0)"],
-      ]);
-      c.save();
+
+  // ================= a job's solar system =================
+  interface SysOpts {
+    local?: number;
+    lit?: number;
+    done?: number;
+  }
+  function drawSystem(j: WJob, t: number, o: SysOpts) {
+    const [sx, sy] = toS(j.x, j.y),
+      z = view.z;
+    if (!vis(sx, sy, (j.R + 120) * z)) return;
+    const loc = o.local ?? 99,
+      draw = Math.min(1, loc / 1.6),
+      flare = 1 + Math.max(0, 1 - loc / 1.3) * 1.6;
+    for (const p of j.planets) {
+      c.strokeStyle = "rgba(255,220,170,.14)";
+      c.lineWidth = 1;
       c.beginPath();
-      c.arc(sp.x, sp.y, r, 0, TAU);
-      c.clip();
-      c.fillStyle = "#050816";
-      c.fillRect(sp.x - r, sp.y - r, 2 * r, 2 * r);
-      c.translate(sp.x, sp.y);
-      c.rotate(tt * 0.4);
-      const sc = r / 260;
-      c.scale(sc, sc * 0.7);
-      c.drawImage(MILKY, -320, -320);
-      c.restore();
-      c.save();
-      c.beginPath();
-      c.arc(sp.x, sp.y, r, 0, TAU);
-      c.clip();
-      for (let i = 1; i < 6; i++) {
-        c.strokeStyle = `rgba(255,255,255,${0.12 - i * 0.015})`;
+      c.ellipse(sx, sy, p.r * z, p.r * 0.44 * z, 0, 0, TAU);
+      c.stroke();
+      if (draw < 1) {
+        c.strokeStyle = "rgba(255,230,190,.7)";
         c.lineWidth = 2;
         c.beginPath();
-        c.arc(sp.x, sp.y, r * (1 - i * 0.14), 0, TAU);
+        c.ellipse(sx, sy, p.r * z, p.r * 0.44 * z, 0, -Math.PI / 2, -Math.PI / 2 + draw * TAU);
         c.stroke();
       }
-      const g = c.createRadialGradient(sp.x, sp.y, r * 0.6, sp.x, sp.y, r);
-      g.addColorStop(0, "rgba(255,255,255,0)");
-      g.addColorStop(1, "rgba(220,235,255,.55)");
-      c.fillStyle = g;
-      c.fillRect(sp.x - r, sp.y - r, 2 * r, 2 * r);
-      c.fillStyle = "#3a86d8";
-      c.beginPath();
-      c.arc(sp.x + r * 0.15, sp.y + r * 0.1, Math.max(3, r * 0.07), 0, TAU);
-      c.fill();
-      c.restore();
-      c.strokeStyle = "rgba(230,240,255,.8)";
-      c.lineWidth = 1.5;
-      c.beginPath();
-      c.arc(sp.x, sp.y, r, 0, TAU);
-      c.stroke();
-      if (k < 1.6 && r > 30) small(sp.x, sp.y - r - 14, "Wormhole to the Milky Way · Earth", "#e0ecff", 13);
-      if (k > 1.6) {
-        c.fillStyle = `rgba(5,8,22,${smooth((k - 2.1) / 0.5)})`;
-        c.fillRect(0, 0, W, H);
-      }
-    } else if (k < 5.8) {
-      const u = (k - 2.6) / 3.2;
-      c.fillStyle = "#02030a";
-      c.fillRect(0, 0, W, H);
-      const cx = W / 2,
-        cy = H / 2,
-        M = Math.max(W, H);
-      const idx = Math.min(FLASH.length - 1, Math.floor(u * FLASH.length)),
-        col = FLASH[idx][1];
-      for (let i = 0; i < 26; i++) {
-        const p = (i / 26 + u * 3) % 1,
-          r = Math.pow(p, 2.4) * M * 0.9;
-        c.strokeStyle = `rgba(${col},${0.03 + 0.4 * p * p})`;
-        c.lineWidth = 1 + p * 3;
-        c.beginPath();
-        c.ellipse(cx, cy, r, r * 0.8, 0, 0, TAU);
-        c.stroke();
-      }
-      for (let i = 0; i < 60; i++) {
-        const a = i * 2.39996,
-          p = (i * 0.137 + u * 4) % 1,
-          r0 = Math.pow(p, 2) * M * 0.7;
-        c.strokeStyle = `rgba(255,255,255,${p * 0.6})`;
-        c.lineWidth = 1;
-        c.beginPath();
-        c.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
-        c.lineTo(cx + Math.cos(a) * r0 * 1.25, cy + Math.sin(a) * r0 * 1.25);
-        c.stroke();
-      }
-      const lu = (u * FLASH.length) % 1;
-      c.globalAlpha = Math.sin(lu * Math.PI) * 0.9;
-      small(cx, cy, FLASH[idx][0], `rgb(${col})`, MOB ? 22 : 30);
-      c.globalAlpha = 1;
-      drawHalo(cx, cy + Math.min(W, H) * 0.22, Math.max(20, Math.min(W, H) * 0.05), -Math.PI / 2, tt, 1, false);
-    } else {
-      drawHome(tt, 0);
-      c.fillStyle = `rgba(255,255,255,${1 - smooth((k - 5.8) / 1.2)})`;
-      c.fillRect(0, 0, W, H);
-      small(W / 2, H * 0.12, "Back in the Milky Way · Earth orbit", "#ffffff", MOB ? 15 : 18);
-      if (k > 7) {
-        worm = null;
-        setMode("home");
-      }
     }
-  }
-
-  // ================= main render =================
-  function renderWorld(st: State, tt: number, noUI: boolean) {
-    view.x = st.cam.x;
-    view.y = st.cam.y;
-    let z = S * st.zoom;
-    const cardOn = !!(overrideCard || st.card);
-    if (st.seg.type === "dwell") {
-      const R = st.seg.job ? st.seg.job.R + 90 : 300,
-        availW = W - (W >= 760 && cardOn ? 420 : 0) - 40,
-        availH = MOB ? H * 0.52 : H - 160;
-      const fz = Math.min(availW / (2 * R), availH / (2 * (R * 0.44 + 150)));
-      z = lerp(S, Math.min(fz, S * 1.8), st.fit || 0);
-    }
-    if (st.hole) z *= 1 + 0.12 * st.hole;
-    view.z = z;
-    view.ox = W / 2 + (W >= 760 && cardOn ? Math.min(210, W * 0.17) : 0);
-    view.oy = MOB ? H * 0.3 : H * 0.47;
-    drawBG(tt);
-    drawArm();
-    WORLD.projects.forEach((p) => drawProject(p, tt));
-    WORLD.events.forEach((e) => drawEvent(e, tt));
-    WORLD.jobs.forEach((j) => drawJob(j, tt, st));
-    drawUncharted(tt);
-    // trail
-    c.lineCap = "round";
-    let prev: [number, number] | null = null;
-    for (let k = 0; k <= 30; k++) {
-      const s2 = state(t - k * 0.07);
-      if (s2.scene !== "world") break;
-      const p = toS(s2.ship.x, s2.ship.y);
-      if (prev) {
-        c.strokeStyle = `rgba(140,200,255,${0.3 * (1 - k / 30)})`;
-        c.lineWidth = Math.max(1, 3 * (1 - k / 30));
-        c.beginPath();
-        c.moveTo(prev[0], prev[1]);
-        c.lineTo(p[0], p[1]);
-        c.stroke();
-      }
-      prev = p;
-    }
-    c.lineCap = "butt";
-    const [sx, sy] = toS(st.ship.x, st.ship.y),
-      size = Math.max(26, 46 * z);
-    if (manual) {
-      const tau = (performance.now() - manual.start) / 1000;
-      const o = manual.job.pos?.[manual.idx];
-      drawHalo(sx, sy, size, st.head, tt, st.thrust, true);
-      if (o) {
-        if (!trip(shipInfo.dock, { x: o.x, y: o.y, r: Math.max(4, o.p.size * z * 1.25) }, tau)) {
-          if (manual.was && mode === "auto") setPlay(true);
-          manual = null;
-        }
-      } else manual = null;
-    } else if (st.seg.job && st.pIdx >= 0 && st.tau < 4.4) {
-      drawHalo(sx, sy, size, st.head, tt, st.thrust, true);
-      const o = st.seg.job.pos?.[st.pIdx];
-      if (o) trip(shipInfo.dock, { x: o.x, y: o.y, r: Math.max(4, o.p.size * z * 1.25) }, st.tau);
-    } else drawHalo(sx, sy, size, st.head, tt, st.thrust, false);
-    if (st.seg.end && signalAt > 0) {
-      const k = (performance.now() - signalAt) / 1000;
-      if (k < 3)
-        for (let i = 0; i < 3; i++) {
-          const p = (k * 0.8 + i / 3) % 1;
-          c.strokeStyle = `rgba(94,224,255,${0.6 * (1 - p)})`;
-          c.lineWidth = 2;
-          c.beginPath();
-          c.arc(sx, sy, size + p * Math.max(W, H) * 0.5, -0.9, 0.3);
-          c.stroke();
-        }
-    }
-    if (!MOB) small(W / 2, 30, "Andromeda galaxy · Earth is far behind in the Milky Way", "rgba(200,190,240,.55)", 12);
-    if (noUI) return;
-    let key = overrideCard || (manual ? "job-" + manual.job.id : st.card);
-    const pi = manual ? manual.idx : st.seg.job ? st.pIdx : undefined;
-    if (overrideCard && st.card && st.card !== overrideCard && lastStCard && st.card !== lastStCard) {
-      overrideCard = null;
-      key = st.card;
-    }
-    lastStCard = st.card;
-    const atEnd = !!st.seg.end;
-    homeTop.hidden = !atEnd;
-    root.classList.toggle("atEnd", atEnd);
-    setCard(key, pi);
-    if (st.seg.type === "dwell" && !pilot.classList.contains("open")) {
-      c.globalAlpha = 0.5 + 0.45 * Math.sin(tt * 3);
-      small(sx, sy + size * 1.25 + 10, "Tap the ship", "#ffc46b", 12);
-      c.globalAlpha = 1;
-    }
-  }
-
-  // ===== life chapters on the timeline =====
-  track.insertAdjacentHTML(
-    "beforeend",
-    ticks.map((ch, i) => `<button class="tick" data-i="${i}" style="left:${(ch.t / TOTAL) * 100}%" aria-label="Jump to ${esc(ch.name)}" title="${esc(ch.name)}"></button>`).join(""),
-  );
-  erasEl.innerHTML = TL.eras
-    .map(
-      (e) =>
-        `<span style="width:${(((e.t1 - e.t0) / TOTAL) * 100).toFixed(2)}%" title="${esc(e.name)} · ${esc(e.years)}"><b>${esc(e.place || e.name)}</b>${esc(e.years)}</span>`,
-    )
-    .join("");
-  const eraAt = (t: number) => {
-    let k = 0;
-    TL.eras.forEach((e, i) => {
-      if (t >= e.t0 - 0.01) k = i;
+    const pos: PlanetPos[] = j.planets.map((p, i) => {
+      const a = p.ph + t * p.sp;
+      return { p, i, x: sx + Math.cos(a) * p.r * z, y: sy + Math.sin(a) * p.r * 0.44 * z, back: Math.sin(a) < 0 };
     });
-    return k;
-  };
-  const yearAt = (e: (typeof TL.eras)[number], t: number) =>
-    e.y0 == null ? e.years : (e.approx ? "~" : "") + Math.floor(lerp(e.y0, e.y1!, Math.max(0, Math.min(1, (t - e.t0) / (e.t1 - e.t0)))));
-  let ccTimer = 0;
-  function showChapter(i: number) {
-    const e = TL.eras[i];
-    if (i === 0) return;
-    $("sj-ccNum").textContent = "Chapter " + i + " of " + (TL.eras.length - 1);
-    $("sj-ccTitle").textContent = e.name + (e.place && e.name !== "Next system" ? " · " + e.place : "");
-    $("sj-ccYears").textContent = e.years;
-    cc.classList.add("on");
-    clearTimeout(ccTimer);
-    ccTimer = window.setTimeout(() => cc.classList.remove("on"), 2800);
+    j.pos = pos;
+    const dp = (q: PlanetPos) => {
+      const r = Math.max(6, q.p.size * z * 1.3),
+        lit = q.i === o.lit;
+      const pop = smooth((loc - 0.5 - q.i * 0.18) / 0.5);
+      if (pop <= 0) return;
+      c.globalAlpha = pop;
+      if (lit)
+        glow(q.x, q.y, r * 3.6, [
+          [0, "rgba(255,196,107,.45)"],
+          [1, "rgba(255,196,107,0)"],
+        ]);
+      planet(q.x, q.y, r, q.p.kind, sx, sy, t);
+      q.p.moons.forEach((_, k) => {
+        const R = r * (1.8 + k * 0.5),
+          a = t * (0.8 - k * 0.15) + k * 2.1 + q.i;
+        c.fillStyle = "#d8dce6";
+        c.beginPath();
+        c.arc(q.x + Math.cos(a) * R, q.y + Math.sin(a) * R * 0.45, Math.max(2, r * 0.17), 0, TAU);
+        c.fill();
+      });
+      if (lit || q.i < (o.done ?? -1)) {
+        c.strokeStyle = lit ? "#ffc46b" : "rgba(255,196,107,.45)";
+        c.lineWidth = lit ? 2 : 1;
+        c.beginPath();
+        c.arc(q.x, q.y, r + (lit ? 6 : 4), 0, TAU);
+        c.stroke();
+      }
+      c.globalAlpha = 1;
+      hits.push({ type: "planet", x: q.x, y: q.y, r: Math.max(26, r + 10), job: j, idx: q.i });
+    };
+    pos.filter((q) => q.back).forEach(dp);
+    drawStar(sx, sy, j.sr * z * 1.2, j.star, flare);
+    pos.filter((q) => !q.back).forEach(dp);
+    label(sx, sy - j.R * 0.44 * z - 34, j.company, "Job · " + j.period.replace(/[A-Z][a-z]{2} /g, ""), "#ffd89a");
   }
-  function updateTimeline(t: number) {
-    const i = eraAt(t),
-      e = TL.eras[i];
-    if (i !== lastEra) {
-      if (lastEra >= 0 && i === lastEra + 1) showChapter(i);
-      lastEra = i;
-      erasEl.querySelectorAll("span").forEach((s, k) => s.classList.toggle("on", k === i));
-    }
-    const pct = (t / TOTAL) * 100;
-    hereEl.style.left = Math.max(6, Math.min(94, pct)) + "%";
-    hereEl.textContent = "You are here · " + yearAt(e, t);
-    chapName.textContent = (i ? "Chapter " + i + " · " : "") + e.name + (e.place ? " · " + e.place : "") + " · " + e.years;
-    track.setAttribute("aria-valuenow", String(Math.round(pct)));
-  }
-  function updateHowto(st: State) {
-    const onNow = st.scene === "howto";
-    howto.classList.toggle("on", onNow);
-    if (onNow) howto.querySelectorAll(".st").forEach((el, i) => el.classList.toggle("in", st.u > 0.08 + i * 0.22));
+  const NEXT: Pt = { x: 2660, y: -20 };
+  function drawNext(t: number) {
+    const [sx, sy] = toS(NEXT.x, NEXT.y),
+      z = view.z;
+    if (!vis(sx, sy, 300 * z)) return;
+    const pul = 0.75 + 0.25 * Math.sin(t * 2);
+    glow(sx, sy, 110 * z * pul, [
+      [0, "rgba(220,235,255,.5)"],
+      [1, "rgba(220,235,255,0)"],
+    ]);
+    c.fillStyle = "#fff";
+    c.beginPath();
+    c.arc(sx, sy, 8 * z, 0, TAU);
+    c.fill();
+    c.setLineDash([3, 9]);
+    c.strokeStyle = "rgba(255,255,255,.28)";
+    c.lineWidth = 1;
+    [90, 140, 190].forEach((r) => {
+      c.beginPath();
+      c.ellipse(sx, sy, r * z, r * 0.44 * z, 0, 0, TAU);
+      c.stroke();
+    });
+    c.setLineDash([]);
+    label(sx, sy - 110 * z, "Next system", "Yet to be explored", "#ffffff");
   }
 
+  // ================= bottom sheet =================
+  const sheet = $("sj-sheet"),
+    sheetIn = $("sj-sheetIn");
+  let sheetKey: string | null = null;
+  function openSheet(html: string, key: string) {
+    sheetIn.innerHTML = html;
+    sheet.classList.add("on");
+    root.classList.add("sheetOn");
+    sheetKey = key;
+    sheet.scrollTop = 0;
+    applyVisitors();
+  }
+  function closeSheet() {
+    sheet.classList.remove("on");
+    root.classList.remove("sheetOn");
+    sheetKey = null;
+  }
+  let visitors: number | null = null;
+  const visitorsText = (n: number) => `🚀 ${n.toLocaleString("en-US")} explorer${n === 1 ? " has" : "s have"} visited this galaxy`;
+  function applyVisitors() {
+    root.querySelectorAll<HTMLElement>("[data-visitors]").forEach((el) => {
+      el.hidden = visitors == null;
+      if (visitors != null) el.textContent = visitorsText(visitors);
+    });
+  }
+  const chip = (txt: string, col: string) => `<p class="chip" style="color:${col}"><i></i>${esc(txt)}</p>`;
+  const X = `<button class="x" type="button" data-act="close" aria-label="Close">×</button>`;
+  const linksHtml = (links?: { label: string; href: string }[]) =>
+    links?.length ? `<div class="links">${links.map((l) => `<a href="${esc(l.href)}"${extLink(l.href)}>${esc(l.label)}</a>`).join("")}</div>` : "";
+  const pilotHTML = () =>
+    `${X}${chip("Pilot on board", "#ffc46b")}<h2>${esc(profile.firstName)} ${esc(profile.lastName)}</h2><p class="meta">${esc(profile.title)} · ${esc(
+      profile.location,
+    )}</p>${linksHtml(profile.links)}<dl><dt>Soccer</dt><dd>${esc(profile.crew.soccer)}</dd><dt>Films</dt><dd>${esc(profile.crew.films)}</dd><dt>Books</dt><dd>${esc(
+      profile.crew.books,
+    )}</dd></dl><p class="meta tip">One ring module is a football pitch. In Explore, tap the green module.</p><blockquote>"${esc(profile.quote.text)}"<small>${esc(
+      profile.quote.by,
+    )}</small></blockquote>`;
+  const endHTML = () =>
+    `${chip("Next system · yet to be explored", "#ffffff")}<h2>That was the 1-minute version.</h2><p class="meta">${esc(profile.openTo)} Send a signal and I'll reply.</p>
+     <form class="sig" id="sj-sig"><input name="from_name" required autocomplete="name" placeholder="Your name" aria-label="Your name"><input name="from_email" type="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><textarea name="message" required rows="2" placeholder="Your message" aria-label="Your message"></textarea>
+     <button class="btn gold" type="submit">Send a signal</button><p class="status" id="sj-sigStatus" aria-live="polite"></p></form>
+     <div class="acts two"><button class="btn line" type="button" data-act="explore">Explore the rest</button><button class="btn line" type="button" data-act="replay">Replay</button></div>
+     ${profile.resumeUrl ? `<a class="btn line wide" href="${esc(profile.resumeUrl)}" download>Download résumé</a>` : ""}${linksHtml(profile.links)}<p class="visitors" data-visitors hidden></p>`;
+
+  on(sheet, "click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-act]");
+    if (!b) return;
+    const a = b.dataset.act;
+    if (a === "close") {
+      closeSheet();
+      if (mode === "skim" && pausedBySheet) {
+        pausedBySheet = false;
+        setPause(false);
+      }
+    }
+    if (a === "explore") startExplore();
+    if (a === "replay") startSkim();
+  });
+  on(sheet, "submit", async (e) => {
+    e.preventDefault();
+    const form = e.target as HTMLFormElement;
+    const st = sheet.querySelector<HTMLElement>("#sj-sigStatus")!;
+    const fd = new FormData(form);
+    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID,
+      templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID,
+      publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+    st.textContent = "Transmitting…";
+    try {
+      if (!serviceId || !templateId || !publicKey) throw new Error("EmailJS is not configured");
+      await emailjs.send(
+        serviceId,
+        templateId,
+        { from_name: String(fd.get("from_name") ?? ""), from_email: String(fd.get("from_email") ?? ""), message: String(fd.get("message") ?? "") },
+        { publicKey },
+      );
+      st.textContent = "Signal received. Saurav will reply to your email.";
+      form.reset();
+    } catch (err) {
+      console.error("Signal failed", err);
+      st.textContent = "The signal didn't get through. Please try again, or reach out on LinkedIn.";
+    }
+  });
+
+  // ================= modes =================
+  type Mode = "home" | "skim" | "explore";
+  let mode: Mode = "home",
+    t = 0,
+    paused = false,
+    pausedBySheet = false;
+  const home = $("sj-home"),
+    topBar = $("sj-top"),
+    skimProg = $("sj-skimProg"),
+    found = $("sj-found"),
+    pauseBtn = $("sj-pause"),
+    stick = $("sj-stick"),
+    knob = $("sj-knob"),
+    radar = $<HTMLCanvasElement>("sj-radar"),
+    hint = $("sj-hint"),
+    nearBtn = $("sj-near");
+  const show = (el: HTMLElement, v: boolean) => el.classList.toggle("hide", !v);
+  function setMode(m: Mode) {
+    mode = m;
+    closeSheet();
+    root.classList.toggle("ex", m === "explore");
+    show(home, m === "home");
+    show(topBar, m !== "home");
+    show(skimProg, m === "skim");
+    show(pauseBtn, m === "skim");
+    show(found, m === "explore");
+    show(stick, m === "explore");
+    show(radar, m === "explore");
+    show(hint, false);
+    show(nearBtn, false);
+    egg = null;
+  }
+  function setPause(p: boolean) {
+    paused = p;
+    pauseBtn.textContent = p ? "Play" : "Pause";
+  }
+  on($("sj-goSkim"), "click", () => startSkim());
+  on($("sj-goExplore"), "click", () => startExplore());
+  on($("sj-homeBtn"), "click", () => setMode("home"));
+  on(pauseBtn, "click", () => setPause(!paused));
+
+  // ================= Skim: the three jobs at a steady cruise =================
+  const V = 170, // the cruise speed Saurav picked, in world units a second
+    PT = 6, // seconds per highlight
+    INTRO = 2.5;
+  const SKIM = jobs.map((j, i) => {
+    const w = makeSystem(j, j.skim, i + 1, 520 + i * 720, i % 2 ? -60 : 45);
+    return w;
+  });
+  NEXT.x = SKIM[SKIM.length - 1].x + 700;
+  const park = (j: WJob): Pt => ({ x: j.x - 30, y: j.y + j.R * 0.44 + 90 });
+  interface SkimSeg {
+    type: "travel" | "dwell" | "end";
+    t0: number;
+    t1: number;
+    dur: number;
+    from: Pt;
+    to: Pt;
+    ji: number;
+  }
+  const SEGS: SkimSeg[] = [];
+  {
+    let tt = 0;
+    const add = (type: SkimSeg["type"], from: Pt, to: Pt, dur: number, ji = -1) => {
+      SEGS.push({ type, from, to, dur, ji, t0: tt, t1: tt + dur });
+      tt += dur;
+    };
+    let from: Pt = { x: -260, y: 30 };
+    const fly = (to: Pt) => add("travel", from, to, (Math.hypot(to.x - from.x, to.y - from.y) / V) * 1.25);
+    SKIM.forEach((j, i) => {
+      const to = park(j);
+      fly(to);
+      add("dwell", to, to, INTRO + j.planets.length * PT, i);
+      from = to;
+    });
+    const endAt = { x: NEXT.x - 60, y: NEXT.y + 170 };
+    fly(endAt);
+    add("end", endAt, endAt, 1e6);
+  }
+  const SKIM_END = SEGS[SEGS.length - 1].t0;
+  interface SkimState {
+    s: SkimSeg;
+    ship: Pt;
+    head: number;
+    thrust: number;
+    fit: number;
+    loc: number;
+    pIdx: number;
+    tau: number;
+  }
+  function skimState(time: number): SkimState {
+    const s = SEGS.find((x) => time < x.t1) ?? SEGS[SEGS.length - 1],
+      u = clamp((time - s.t0) / s.dur, 0, 1);
+    if (s.type === "travel") {
+      const e = ease(u);
+      return {
+        s,
+        ship: { x: lerp(s.from.x, s.to.x, e), y: lerp(s.from.y, s.to.y, e) - Math.sin(Math.PI * e) * 40 },
+        head: Math.atan2(s.to.y - s.from.y, s.to.x - s.from.x),
+        thrust: Math.sin(Math.PI * u),
+        fit: 0,
+        loc: 99,
+        pIdx: -1,
+        tau: -1,
+      };
+    }
+    const loc = time - s.t0,
+      ship = { x: s.to.x, y: s.to.y + Math.sin(time * 1.6) * 4 };
+    if (s.type === "dwell") {
+      const k = (loc - INTRO) / PT,
+        n = SKIM[s.ji].planets.length;
+      const pIdx = k >= 0 ? Math.min(n - 1, Math.floor(k)) : -1;
+      return { s, ship, head: 0, thrust: 0.06, fit: smooth(loc / 1.2), loc, pIdx, tau: pIdx >= 0 ? ((loc - INTRO - pIdx * PT) * 4.4) / PT : -1 };
+    }
+    return { s, ship, head: 0, thrust: 0.06, fit: 1, loc, pIdx: -1, tau: -1 };
+  }
+  let lastCard: string | null = null,
+    sheetTopS: number | null = null;
+  function skimCard(st: SkimState) {
+    const i = SEGS.indexOf(st.s);
+    const key = st.s.type === "dwell" ? `job${st.s.ji}:${Math.max(0, st.pIdx)}` : st.s.type === "end" ? "end" : `go${i / 2}`;
+    if (key === lastCard) return;
+    lastCard = key;
+    if (key === "end") return openSheet(endHTML(), key);
+    if (st.s.type === "travel") {
+      const j = SKIM[i / 2];
+      return openSheet(
+        j
+          ? `${chip(`Next stop · job ${i / 2 + 1} of ${SKIM.length}`, "#ffc46b")}<h2>${esc(j.company)}</h2><p class="meta last">${esc(j.role)}<br>${esc(j.period)} · ${esc(j.place)}</p>`
+          : `${chip("Next stop", "#ffffff")}<h2>Yet to be explored</h2><p class="meta last">Where the next job will be.</p>`,
+        key,
+      );
+    }
+    const j = SKIM[st.s.ji],
+      k = Math.max(0, st.pIdx);
+    openSheet(
+      `${chip(`Job ${st.s.ji + 1} of ${SKIM.length}`, "#ffc46b")}<h2>${esc(j.company)}</h2><p class="meta">${esc(j.role)}<br>${esc(j.period)} · ${esc(j.place)}</p>
+       <div class="hl"><em>Highlight ${k + 1} of ${j.planets.length}</em>${esc(j.planets[k].d)}</div>`,
+      key,
+    );
+  }
+  function startSkim() {
+    setMode("skim");
+    t = 0;
+    lastCard = null;
+    sheetTopS = null;
+    setPause(false);
+  }
+  function renderSkim(tt: number) {
+    const st = skimState(t);
+    // frame the scene in the free space between the top bar and the bottom card
+    const topB = topBar.getBoundingClientRect().bottom + 6,
+      target = sheet.classList.contains("on") ? sheet.offsetTop - 6 : H;
+    sheetTopS = sheetTopS == null ? target : sheetTopS + (target - sheetTopS) * 0.08;
+    const ah = Math.max(120, sheetTopS - topB),
+      cy = topB + ah / 2;
+    const zb = S * (MOB ? 1.05 : 1.1);
+    let zf = zb,
+      fx = st.ship.x,
+      fy = st.ship.y,
+      off = 0;
+    if (st.s.type === "dwell") {
+      const j = SKIM[st.s.ji],
+        top = j.y - j.R * 0.44,
+        bot = st.s.to.y + 55;
+      zf = Math.min((ah - 80) / (bot - top), (W * 0.9) / (2 * j.R + 60), zb * 1.5);
+      fx = j.x;
+      fy = (top + bot) / 2;
+      off = 26;
+    } else if (st.s.type === "end") {
+      const top = NEXT.y - 90,
+        bot = st.s.to.y + 55;
+      zf = Math.min((ah - 60) / (bot - top), (W * 0.9) / 420, zb * 1.3);
+      fx = NEXT.x - 20;
+      fy = (top + bot) / 2;
+      off = 22;
+    }
+    const f = st.fit;
+    view.z = lerp(zb, zf, f);
+    view.x = lerp(st.ship.x, fx, f);
+    view.y = lerp(st.ship.y, fy, f);
+    view.ox = W / 2;
+    view.oy = cy + off * f;
+    drawBG(tt);
+    const cur = st.s.type === "dwell" ? st.s.ji : -1;
+    SKIM.forEach((j, i) => {
+      const passed = t >= SEGS[2 * i + 1].t1;
+      drawSystem(j, tt, i === cur ? { local: st.loc, lit: st.pIdx, done: st.pIdx } : { done: passed ? 99 : -1 });
+    });
+    drawNext(tt);
+    const [x, y] = toS(st.ship.x, st.ship.y);
+    drawHalo(x, y, (st.s.type === "travel" ? 62 : 48) * view.z, st.head, tt, st.thrust, false);
+    if (cur >= 0 && st.tau >= 0) {
+      const q = SKIM[cur].pos?.[st.pIdx];
+      if (q) trip(shipInfo.dock, { x: q.x, y: q.y, r: Math.max(6, q.p.size * view.z * 1.3) }, st.tau);
+    }
+    skimCard(st);
+    Array.from(skimProg.children).forEach((sp, i) => {
+      const a = SEGS[2 * i].t0,
+        b = SEGS[2 * i + 1].t1;
+      (sp.firstElementChild as HTMLElement).style.width = clamp((t - a) / (b - a), 0, 1) * 100 + "%";
+    });
+  }
+
+  // ================= Explore: fly anywhere, everything scattered at random =================
+  type Obj =
+    | { type: "job"; j: WJob; r: number; name: string; x: number; y: number; found: boolean }
+    | { type: "project"; p: WProject; r: number; name: string; x: number; y: number; found: boolean }
+    | { type: "event"; e: WEvent; r: number; name: string; x: number; y: number; found: boolean };
+  const OBJ: Obj[] = [
+    ...jobs.map((j, i): Obj => ({ type: "job", j: makeSystem(j, j.achievements, i + 1, 0, 0), r: 0, name: j.company, x: 0, y: 0, found: false })),
+    ...projects.map((p): Obj => ({ type: "project", p: { ...p, x: 0, y: 0 }, r: 200, name: p.name, x: 0, y: 0, found: false })),
+    ...events.map((e): Obj => ({ type: "event", e: { ...e, x: 0, y: 0 }, r: e.kind === "hole" ? 220 : 170, name: e.title, x: 0, y: 0, found: false })),
+  ];
+  OBJ.forEach((o) => {
+    if (o.type === "job") o.r = o.j.R + 40;
+  });
+  const WORLD_R = 1500;
+  function scatter() {
+    OBJ.forEach((o, i) => {
+      let x = 0,
+        y = 0;
+      for (let tries = 0; tries < 400; tries++) {
+        const a = Math.random() * TAU,
+          d = 480 + Math.sqrt(Math.random()) * WORLD_R;
+        x = Math.cos(a) * d;
+        y = Math.sin(a) * d * 0.8;
+        const gap = tries < 250 ? 200 : 120;
+        if (OBJ.slice(0, i).every((q) => Math.hypot(q.x - x, q.y - y) > q.r + o.r + gap)) break;
+      }
+      o.x = x;
+      o.y = y;
+      o.found = false;
+      const inner = o.type === "job" ? o.j : o.type === "project" ? o.p : o.e;
+      inner.x = x;
+      inner.y = y;
+    });
+  }
+  const ship = { x: 0, y: 0, vx: 0, vy: 0, head: -Math.PI / 2 };
+  const joy = { x: 0, y: 0, active: false };
+  const keys: Record<string, boolean> = {};
+  let nearObj: Obj | null = null,
+    foundN = 0,
+    hintT = 0,
+    shuttle: { job: WJob; idx: number; start: number; shown: boolean } | null = null;
+  const updFound = () => (found.textContent = `Found ${foundN} of ${OBJ.length}`);
+  function startExplore() {
+    setMode("explore");
+    scatter();
+    Object.assign(ship, { x: 0, y: 0, vx: 0, vy: 0, head: -Math.PI / 2 });
+    foundN = 0;
+    nearObj = null;
+    shuttle = null;
+    updFound();
+    show(hint, true);
+    hint.style.opacity = "1";
+    hintT = performance.now();
+  }
+  const setKnob = () => (knob.style.transform = `translate(${joy.x * 40}px,${joy.y * 40}px)`);
+  function joyMove(e: PointerEvent) {
+    const r = stick.getBoundingClientRect();
+    let dx = (e.clientX - (r.left + r.width / 2)) / 50,
+      dy = (e.clientY - (r.top + r.height / 2)) / 50;
+    const d = Math.hypot(dx, dy);
+    if (d > 1) {
+      dx /= d;
+      dy /= d;
+    }
+    joy.x = dx;
+    joy.y = dy;
+    setKnob();
+  }
+  const stickOn = <K extends keyof HTMLElementEventMap>(ev: K, fn: (e: HTMLElementEventMap[K]) => void) =>
+    stick.addEventListener(ev, fn as EventListener, { signal: ac.signal });
+  stickOn("pointerdown", (e) => {
+    stick.setPointerCapture(e.pointerId);
+    joy.active = true;
+    joyMove(e);
+  });
+  stickOn("pointermove", (e) => joy.active && joyMove(e));
+  const joyEnd = () => {
+    joy.active = false;
+    joy.x = joy.y = 0;
+    setKnob();
+  };
+  stickOn("pointerup", joyEnd);
+  stickOn("pointercancel", joyEnd);
+  on(window, "keydown", (e) => {
+    keys[e.key.toLowerCase()] = true;
+    if (e.key === "Escape") closeSheet();
+  });
+  on(window, "keyup", (e) => (keys[e.key.toLowerCase()] = false));
+
+  const CATCOL = { extra: ["Activity", "#ff9fb8"], edu: ["Degree", "#9be3b0"], spirit: ["Spiritual", "#c3a8ff"] } as const;
+  function objCard(o: Obj) {
+    if (o.type === "job") {
+      const j = o.j;
+      return `${X}${chip("Job · " + j.place, "#ffc46b")}<h2>${esc(j.company)}</h2><p class="meta">${esc(j.role)}<br>${esc(j.period)}</p><div class="hl"><em>${j.planets.length} planet${
+        j.planets.length > 1 ? "s" : ""
+      }</em>Tap a planet to send a shuttle for its story.</div>`;
+    }
+    if (o.type === "project") {
+      const p = o.p;
+      return `${X}${chip("Project" + (p.when ? " · " + p.when : ""), "#5ee0ff")}<h2>${esc(p.name)}</h2><p class="meta">${esc(p.subtitle)}</p><ul>${p.points
+        .slice(0, 2)
+        .map((x) => `<li>${esc(x)}</li>`)
+        .join("")}</ul>${linksHtml(p.links)}`;
+    }
+    const e = o.e,
+      [cat, col] = CATCOL[e.category];
+    return `${X}${chip(cat + " · " + e.tag.split(" · ")[0], col)}<h2>${esc(e.title)}</h2><p class="meta">${esc(e.org)}</p><p class="txt">${esc(e.text)}</p>${
+      e.kind === "hole" ? `<blockquote>"${esc(profile.quote.text)}"<small>${esc(profile.quote.by)}</small></blockquote>` : ""
+    }`;
+  }
+  const planetCard = (j: WJob, i: number) => {
+    const p = j.planets[i];
+    return `${X}${chip(`${j.company} · planet ${i + 1} of ${j.planets.length}`, "#ffc46b")}<h2>${esc(p.t)}</h2><p class="txt">${esc(p.d)}</p>${
+      p.moons.length ? `<p class="meta">Tools: ${esc(p.moons.join(", "))}</p>` : ""
+    }`;
+  };
+  function markFound(o: Obj) {
+    if (!o.found) {
+      o.found = true;
+      foundN++;
+      updFound();
+    }
+  }
+  function openObj(o: Obj) {
+    markFound(o);
+    openSheet(objCard(o), "obj:" + OBJ.indexOf(o));
+  }
+  on(nearBtn, "click", () => nearObj && openObj(nearObj));
+
+  function stepExplore(dt: number) {
+    let ix = joy.x,
+      iy = joy.y;
+    if (keys["arrowleft"] || keys["a"]) ix = -1;
+    if (keys["arrowright"] || keys["d"]) ix = 1;
+    if (keys["arrowup"] || keys["w"]) iy = -1;
+    if (keys["arrowdown"] || keys["s"]) iy = 1;
+    const MAXV = 300,
+      k = 1 - Math.exp(-dt * 2.2);
+    ship.vx += (ix * MAXV - ship.vx) * k;
+    ship.vy += (iy * MAXV - ship.vy) * k;
+    ship.x = clamp(ship.x + ship.vx * dt, -2400, 2400);
+    ship.y = clamp(ship.y + ship.vy * dt, -2400, 2400);
+    const sp = Math.hypot(ship.vx, ship.vy);
+    if (sp > 20) {
+      let d = Math.atan2(ship.vy, ship.vx) - ship.head;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      ship.head += d * Math.min(1, dt * 4);
+    }
+    if (sp > 30 && hint.style.opacity === "1" && performance.now() - hintT > 1500) {
+      hint.style.opacity = "0";
+      setTimeout(() => show(hint, false), 600);
+    }
+    let best: Obj | null = null,
+      bd = 1e9;
+    OBJ.forEach((o) => {
+      const d = Math.hypot(o.x - ship.x, o.y - ship.y) - o.r;
+      if (d < 160 && d < bd) {
+        bd = d;
+        best = o;
+      }
+    });
+    if (best !== nearObj) {
+      if (!best && sheetKey?.startsWith("obj:")) closeSheet();
+      nearObj = best;
+      const nb = best as Obj | null;
+      if (nb) {
+        nearBtn.textContent = "Open " + nb.name;
+        show(nearBtn, true);
+        if (!nb.found) openObj(nb);
+      } else show(nearBtn, false);
+    }
+    return sp;
+  }
+  function renderExplore(tt: number, dt: number) {
+    const sp = stepExplore(dt);
+    const z = S * (MOB ? 0.62 : 0.75) * (1 - Math.min(0.18, (sp / 300) * 0.18));
+    view.z = lerp(view.z, z, Math.min(1, dt * 3));
+    view.x = ship.x + ship.vx * 0.35;
+    view.y = ship.y + ship.vy * 0.35;
+    view.ox = W / 2;
+    view.oy = H * (MOB ? 0.34 : 0.45);
+    drawBG(tt);
+    OBJ.forEach((o) => {
+      if (o.type === "job") drawSystem(o.j, tt, { lit: shuttle?.job === o.j ? shuttle.idx : -1 });
+      else {
+        if (o.type === "project") drawProject(o.p, tt);
+        else drawEvent(o.e, tt);
+        const [sx, sy] = toS(o.x, o.y);
+        if (o.found && vis(sx, sy, 40)) small(sx, sy + o.r * view.z * 0.55, "✓ found", "rgba(156,240,176,.9)", 12);
+        hits.push({ type: "obj", o, x: sx, y: sy, r: Math.max(46, o.r * view.z * 0.5) });
+      }
+    });
+    const [x, y] = toS(ship.x, ship.y);
+    drawHalo(x, y, 60 * view.z, ship.head, tt, Math.min(1, sp / 300), false);
+    if (shuttle) {
+      const q = shuttle.job.pos?.[shuttle.idx],
+        tau = ((performance.now() - shuttle.start) / 1000) * 1.6;
+      if (q && tau < 4.4) trip(shipInfo.dock, { x: q.x, y: q.y, r: Math.max(6, q.p.size * view.z * 1.3) }, tau);
+      if (tau >= 1.9 && !shuttle.shown) {
+        shuttle.shown = true;
+        openSheet(planetCard(shuttle.job, shuttle.idx), "planet");
+      }
+      if (tau >= 4.4) shuttle = null;
+    }
+    drawRadar();
+  }
+  const rc = radar.getContext("2d")!;
+  function drawRadar() {
+    const sc = 96 / 2300;
+    rc.clearRect(0, 0, 192, 192);
+    rc.save();
+    rc.translate(96, 96);
+    rc.strokeStyle = "rgba(255,255,255,.12)";
+    rc.beginPath();
+    rc.arc(0, 0, 48, 0, TAU);
+    rc.stroke();
+    OBJ.forEach((o) => {
+      const dx = (o.x - ship.x) * sc,
+        dy = (o.y - ship.y) * sc,
+        d = Math.hypot(dx, dy),
+        k = d > 88 ? 88 / d : 1;
+      rc.fillStyle = o.found ? "rgba(156,240,176,.8)" : o.type === "job" ? "#ffc46b" : o.type === "project" ? "#5ee0ff" : "#ff9fb8";
+      rc.beginPath();
+      rc.arc(dx * k, dy * k, o.found ? 3 : 5, 0, TAU);
+      rc.fill();
+    });
+    rc.rotate(ship.head);
+    rc.fillStyle = "#fff";
+    rc.beginPath();
+    rc.moveTo(9, 0);
+    rc.lineTo(-6, -6);
+    rc.lineTo(-6, 6);
+    rc.fill();
+    rc.restore();
+  }
+
+  // ================= taps on the scene =================
+  on(cv, "click", (e) => {
+    const x = e.clientX,
+      y = e.clientY;
+    const near = (h: Hit) => Math.hypot(h.x - x, h.y - y) < h.r;
+    const h = hits.find((q) => q.type === "pitch" && near(q)) ?? [...hits].reverse().find(near);
+    if (!h) return;
+    if (h.type === "pitch" && mode === "explore") {
+      if (!egg) startEgg();
+      return;
+    }
+    if (h.type === "ship" || h.type === "pitch") {
+      if (mode === "skim" && !paused) {
+        pausedBySheet = true;
+        setPause(true);
+      }
+      openSheet(pilotHTML(), "pilot");
+      lastCard = "pilot";
+      return;
+    }
+    if (mode !== "explore") return;
+    if (h.type === "planet") {
+      if (!shuttle) {
+        shuttle = { job: h.job, idx: h.idx, start: performance.now(), shown: false };
+        const o = OBJ.find((q) => q.type === "job" && q.j === h.job);
+        if (o) markFound(o);
+      }
+    } else if (h.type === "obj") openObj(h.o);
+  });
+
+  // ================= home: just the ship =================
+  function renderHome(tt: number) {
+    view.z = S;
+    view.x = 0;
+    view.y = 0;
+    view.ox = W / 2;
+    view.oy = H * (MOB ? 0.34 : 0.38);
+    drawBG(tt);
+    drawHalo(W / 2 + Math.sin(tt * 0.25) * 6, view.oy + Math.sin(tt * 0.8) * 6, Math.min(W, H) * (MOB ? 0.27 : 0.2), -Math.PI / 2 + 0.25, tt, 0.15, false);
+  }
+
+  // ================= loop =================
   let last = performance.now(),
     raf = 0;
   function frame(now: number) {
-    const dt = Math.min(0.1, (now - last) / 1000);
+    const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const tt = now / 1000;
     hits = [];
-    if (mode === "auto" && playing) {
-      t += dt;
-      if (t >= TOTAL) {
-        t = TOTAL - 0.001;
-        setPlay(false);
-      }
-    }
-    if (mode === "scroll" && target != null && !manual && !egg) {
-      const d = target - t,
-        step = dt * rate;
-      if (Math.abs(d) <= step) {
-        t = target;
-        target = null;
-      } else t += Math.sign(d) * step;
-    }
-    if (mode === "worm") drawWorm(now, tt);
-    else if (mode === "home") {
-      drawHome(tt, 0);
-      if (egg) drawEgg(now);
+    if (mode === "home") renderHome(tt);
+    else if (mode === "skim") {
+      if (!paused) t = Math.min(t + dt, SKIM_END + 2);
+      renderSkim(tt);
     } else {
-      const st = state(t);
-      if (st.scene === "leave") {
-        drawHome(tt, st.u);
-        setCard(st.card);
-      } else if (st.scene === "milky") {
-        drawMilky(tt, st.u);
-        setCard(st.card);
-      } else if (st.scene === "arrive") {
-        drawArrive(tt, st.u);
-        setCard(st.card);
-      } else if (st.scene === "howto") {
-        drawArrive(tt, 0.999);
-        c.fillStyle = "rgba(3,4,10,.55)";
-        c.fillRect(0, 0, W, H);
-        setCard(null);
-      } else {
-        renderWorld(st, tt, false);
-        if (st.seg === TL.first && st.u < 0.05) {
-          c.fillStyle = `rgba(3,4,10,${1 - st.u / 0.05})`;
-          c.fillRect(0, 0, W, H);
-        }
-      }
+      renderExplore(tt, dt);
       if (egg) drawEgg(now);
-      fill.style.width = (t / TOTAL) * 100 + "%";
-      updateTimeline(t);
-      updateHowto(st);
     }
     raf = requestAnimationFrame(frame);
   }
-  if (MOB) $("sj-skim").textContent = "Summary";
   setMode("home");
   raf = requestAnimationFrame(frame);
 
   // test hooks for automated screenshots: add ?journeytest to the URL
   if (location.search.includes("journeytest")) {
     (window as unknown as { __journey: unknown }).__journey = {
-      seek: (s: number, m?: "auto" | "scroll") => {
-        setMode(m || "auto");
+      skim: (s: number) => {
+        startSkim();
         t = s;
-        setPlay(false);
+        setPause(true);
       },
-      total: TOTAL,
-      ticks,
-      eras: TL.eras.map((e) => ({ name: e.name, t0: e.t0 })),
-      pilot: openPilot,
+      skimEnd: SKIM_END,
+      segs: SEGS.map((s) => [s.type, s.t0, s.dur]),
+      explore: startExplore,
+      fly: (x: number, y: number) => Object.assign(ship, { x, y }),
+      objs: () => OBJ.map((o) => ({ n: o.name, x: o.x, y: o.y, r: o.r })),
+      joy: (x: number, y: number) => Object.assign(joy, { x, y }),
       egg: startEgg,
-      worm: startWormhole,
+      pitch: () => shipInfo.pitch,
+      planets: () => hits.filter((h) => h.type === "planet").map((h) => ({ x: h.x, y: h.y })),
     };
   }
 
   return {
     destroy() {
       cancelAnimationFrame(raf);
-      clearTimeout(ccTimer);
       ac.abort();
     },
     setVisitors(n) {
