@@ -1,12 +1,11 @@
 /**
  * Everything the space journey shows lives in this one file.
  *
- * The `voyage` list at the bottom is the route, in time order. The ship flies it
- * from top to bottom, and the map lays itself out from it, so there are no
- * coordinates to maintain.
+ * Skim mode flies through `jobs` in order and shows each job's two `skim` highlights.
+ * Explore mode scatters every job, project and event at random on each visit,
+ * so there are no coordinates to maintain.
  *
- * To add a project: add an entry to `projects`, then put `project('its-id')`
- * where it belongs in `voyage` (usually under "Recent projects").
+ * To add a project: add an entry to `projects`.
  * Set `status: "in-progress"` to show it as a protostar until it is built.
  */
 
@@ -44,6 +43,9 @@ export interface Job {
   place: string;
   period: string;
   star: StarType;
+  /** The two highlights Skim mode shows, one planet each */
+  skim: [Achievement, Achievement];
+  /** Every planet, shown in Explore mode */
   achievements: Achievement[];
 }
 
@@ -75,30 +77,7 @@ export interface CosmicEvent {
   title: string;
   org: string;
   text: string;
-  /** Name flashed in the wormhole on the way home (graduations) */
-  flash?: string;
 }
-
-/** Start of a life chapter on the timeline bar. */
-export interface Chapter {
-  name: string;
-  place: string;
-  years: string;
-  /** Used for the "You are here · year" label */
-  fromYear: number;
-  toYear: number;
-  approx?: boolean;
-  /** Short name for the timeline tick, when the chapter does not start at a job */
-  tick?: string;
-  /** Optional card shown as the ship sets off into this chapter */
-  intro?: { kick: string; title: string; text: string };
-}
-
-export type VoyageStop =
-  | { type: "chapter"; chapter: Chapter }
-  | { type: "job"; id: string }
-  | { type: "project"; id: string }
-  | { type: "event"; id: string };
 
 // ---------------------------------------------------------------- profile
 
@@ -107,7 +86,7 @@ export const profile = {
   lastName: "Changde",
   title: "Software Developer",
   location: "Aurora, CO",
-  tagline: "Software developer. My career, charted as a voyage through another galaxy.",
+  tagline: "Software developer. Cloud, backend and applied AI.",
   openTo: "Open to software and data roles.",
   links: [
     { label: "GitHub", href: "https://github.com/sauravchangde" },
@@ -118,11 +97,11 @@ export const profile = {
   resumeUrl: "" as string,
   crew: {
     soccer: "Liverpool FC",
-    films: "Interstellar (this ship's inspiration), Star Wars",
+    films: "Interstellar, Star Wars",
     books: "Harry Potter",
   },
   quote: {
-    text: "Peace is happiness at rest, and happiness is peace in motion.",
+    text: "Peace is happiness at rest; happiness is peace in motion.",
     by: "Naval Ravikant",
   },
 };
@@ -138,6 +117,15 @@ export const jobs: Job[] = [
     place: "Pune, India",
     period: "Jul 2021 – Jun 2023",
     star: "yellow",
+    skim: [
+      { title: "Cost savings", detail: "Saved about $480K by shutting down 20+ unused servers.", planet: "ice" },
+      {
+        title: "Release automation",
+        detail: "Automated releases with Jenkins, Docker and Python. Deploys got 20% faster.",
+        planet: "lava",
+        tools: ["Jenkins", "Docker", "Python"],
+      },
+    ],
     achievements: [
       {
         title: "Database Job Reliability",
@@ -176,6 +164,15 @@ export const jobs: Job[] = [
     place: "Denver, CO",
     period: "Oct 2025 – Jul 2026",
     star: "white",
+    skim: [
+      {
+        title: "Lower AI costs",
+        detail: "Built a RAG step that feeds the AI only that car’s documents, which cut AI costs.",
+        planet: "gas",
+        tools: ["Python", "RAG"],
+      },
+      { title: "Parts inventory", detail: "Built an inventory system so garages can track their spare-parts stock.", planet: "rocky" },
+    ],
     achievements: [
       {
         title: "AI Cost Reduction (RAG)",
@@ -198,6 +195,15 @@ export const jobs: Job[] = [
     place: "Denver, CO",
     period: "Sep 2026 – Oct 2026",
     star: "blue",
+    skim: [
+      {
+        title: "Smarter road data",
+        detail: "Cut stored road data by 94% while still finding 93% of road signs.",
+        planet: "ice",
+        tools: ["AWS S3"],
+      },
+      { title: "City partnership", detail: "Worked weekly with the City of Boulder on the dashboard their crews use.", planet: "ocean" },
+    ],
     achievements: [
       {
         title: "Data Ingestion Optimization",
@@ -363,7 +369,6 @@ export const events: CosmicEvent[] = [
     title: "Graduated from RCOEM",
     org: "Shri Ramdeobaba College of Engineering and Management",
     text: "The end of the college years in India, just before the first job.",
-    flash: "RCOEM",
   },
   {
     id: "isa",
@@ -424,78 +429,5 @@ export const events: CosmicEvent[] = [
     title: "Graduated from CU Denver",
     org: "University of Colorado Denver",
     text: "The big moment of the US chapter.",
-    flash: "CU Denver",
   },
-];
-
-// ---------------------------------------------------------------- the route, in time order
-
-const chapter = (c: Chapter): VoyageStop => ({ type: "chapter", chapter: c });
-const job = (id: string): VoyageStop => ({ type: "job", id });
-const project = (id: string): VoyageStop => ({ type: "project", id });
-const event = (id: string): VoyageStop => ({ type: "event", id });
-
-export const voyage: VoyageStop[] = [
-  chapter({
-    name: "College years",
-    place: "RCOEM, India",
-    years: "~2016 – 2020",
-    fromYear: 2016,
-    toYear: 2020.8,
-    approx: true,
-    tick: "College",
-    intro: {
-      kick: "Andromeda · college years in India",
-      title: "The spiral arm",
-      text: "First, the college years at RCOEM, then the first job.",
-    },
-  }),
-  event("cdpc"),
-  event("reverie"),
-  event("semicolon"),
-  event("cups"),
-  event("quasar"),
-
-  chapter({ name: "First job", place: "LTIMindtree, India", years: "2021 – 2023", fromYear: 2021.5, toYear: 2023.5 }),
-  job("ltim"),
-
-  chapter({
-    name: "Studies and life in the US",
-    place: "CU Denver",
-    years: "~2023 – 2025",
-    fromYear: 2023.5,
-    toYear: 2025.8,
-    approx: true,
-    tick: "US",
-    intro: {
-      kick: "2023 · Cruising on",
-      title: "The US chapter",
-      text: "New country, new events along the way, then the next jobs in Denver.",
-    },
-  }),
-  event("isa"),
-  event("dhol"),
-  project("ucdctf"),
-  event("npo"),
-  event("lp"),
-  project("vocal"),
-  event("isha"),
-  project("crash"),
-  event("cud"),
-
-  chapter({ name: "Working in Denver", place: "MyMech, Arterial", years: "2025 – 2026", fromYear: 2025.8, toYear: 2026.8 }),
-  job("mymech"),
-  job("arterial"),
-
-  chapter({
-    name: "Recent projects",
-    place: "Side projects",
-    years: "2026",
-    fromYear: 2026.8,
-    toYear: 2026.95,
-    tick: "Recent projects",
-  }),
-  project("saleslens"),
-  project("leadlatch"),
-  project("opsai"),
 ];
